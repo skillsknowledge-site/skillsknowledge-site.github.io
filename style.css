@@ -431,3 +431,32 @@ dialog.compose::backdrop{background:rgba(0,0,0,.6)}
 .card{background:rgba(var(--tint),.1)}
 .tile:not(.t-studio):not(.t-shape),.feature{background:rgba(var(--tint),.1)}
 #services .card,#services .svc,#services .svc-layout .card{border-radius:4px}
+
+/* ---- Responsive parity across Mobile, Desktop, and Smart TVs (preserves all icons, themes, and colors) ---- */
+@media (max-width:640px){
+  .btn,.burger,.top nav a,.svc-pager button,.ph-cc-btn{min-height:44px}
+  input,textarea,select{font-size:max(16px,1rem)}
+  .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .cta-row,.brow{width:100%}
+  .cta-row .btn,.brow .btn{flex:1 1 auto;justify-content:center}
+  .ac-head{flex-wrap:wrap}
+}
+@media (max-width:420px){
+  .stats-grid{gap:10px}
+  .steps{grid-template-columns:minmax(0,1fr)!important}
+  footer .foot-big{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1600px){
+  html{font-size:17px}
+  .wrap{max-width:min(92vw,1560px)}
+  .flow-shell{width:min(90vw,1400px)}
+  .ad{max-width:min(92vw,1720px)!important}
+  .hero-grid,.svc-layout,.twin,.about-grid,.contact-card{gap:clamp(36px,4.5vw,84px)}
+  :focus-visible{outline-width:3px;outline-offset:4px}
+}
+@media (min-width:2200px){
+  html{font-size:19.5px}
+  .wrap{max-width:min(90vw,1840px)}
+  .flow-shell{width:min(88vw,1600px)}
+}
+

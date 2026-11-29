@@ -63,7 +63,7 @@
       '<form class="su-step" data-s="3" hidden novalidate><h2>Check your email</h2><p class="su-sub" id="su-sent"></p>'+
         '<div class="af su-code"><label for="su-code">Code</label><input id="su-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder=" "></div><p class="su-msg" id="su-m3" role="alert"></p>'+
         '<div class="su-row"><button class="su-link" type="button" id="su-resend">Send a new code</button><button class="btn btn-solid" type="submit">Verify</button></div></form>'+
-      '<form class="su-step" data-s="4" hidden novalidate><h2>Choose a username</h2><p class="su-sub">Nobody else can use it. Use 3 to 20 letters, numbers, dots or underscores.</p>'+
+      '<form class="su-step" data-s="4" hidden novalidate><h2>Choose a username</h2><p class="su-sub">Use 6 to 20 letters, numbers, dots or underscores. Cannot start with a number.</p>'+
         '<div class="af su-at"><label for="su-un">Username</label><b>@</b><input id="su-un" type="text" maxlength="20" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false"></div><p class="su-msg" id="su-m4" role="status"></p>'+
         '<label class="chk su-terms"><input type="checkbox" id="su-terms"><span>I agree to the <a href="terms.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="terms.html#privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>'+
         '<div class="su-row"><span></span><button class="btn btn-solid" type="submit" id="su-go4" disabled>Finish</button></div></form>'+
@@ -140,14 +140,16 @@
     },function(er){busy(b,false,'Verify');say('su-m3',er.message,'bad')});
   }
   function nameInput(){
-    var i=$('#su-un'),n=i.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');if(n!==i.value)i.value=n;
+    var i=$('#su-un'),raw=String(i.value||''),n=raw.toLowerCase();if(n!==i.value&&!/\s/.test(raw)&&/^[a-z0-9_.]+$/i.test(raw))i.value=n;
     freeName='';gate();clearTimeout(nameT);
     if(!n){say('su-m4','');return}
-    if(!/^[a-z0-9_.]{3,20}$/.test(n)){say('su-m4','Use 3 to 20 letters, numbers, dots or underscores.','bad');return}
+    if(/[^a-z0-9_.]/.test(n)){say('su-m4','Only letters, numbers, periods (.) and underscores (_) are allowed — no emojis, spaces or symbols.','bad');return}
+    if(/^[0-9]/.test(n)){say('su-m4','Username cannot start with a number.','bad');return}
+    if(n.length<6||n.length>20){say('su-m4','Username must be 6 to 20 characters long.','bad');return}
     if(RESERVED.indexOf(n)>-1){say('su-m4','That username is reserved.','bad');return}
     say('su-m4','Checking…');
     nameT=setTimeout(function(){api('/rest/v1/rpc/username_free',{name:n},data.token).then(function(f){
-      if(i.value!==n)return;if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else say('su-m4','That username is already taken.','bad')},
+      if(i.value.toLowerCase()!==n)return;if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else say('su-m4','That username is already taken.','bad')},
       function(){say('su-m4','Could not check right now. Try again.','bad')})},350);
   }
   /* back to the log in screen: the new member signs in once, then the home page greets them */
