@@ -71,6 +71,10 @@ h2{font-size:clamp(1.8rem,4.2vw,2.9rem);line-height:1.08}
 /* Hire me: black fill and a quick pop of white sparkles that settles after about a second */
 .btn-magic{position:relative;border-color:transparent;background:rgba(var(--tint),.1)}
 .btn-magic:hover,.btn-magic:focus-visible{background:#000;border-color:transparent;color:#fff}
+.btn-es{display:inline-flex;align-items:baseline;white-space:nowrap;letter-spacing:.04em;font-weight:700;transition:background-color .92s cubic-bezier(.22,1,.36,1),color .92s cubic-bezier(.22,1,.36,1),border-color .92s cubic-bezier(.22,1,.36,1),padding .92s cubic-bezier(.22,1,.36,1)}
+.btn-es .es-x{display:inline-block;max-width:0;overflow:hidden;opacity:0;vertical-align:bottom;transition:max-width .95s cubic-bezier(.22,1,.36,1),opacity .85s ease .12s}
+.btn-es:hover,.btn-es:focus-visible,.btn-es:active{background:#000!important;color:#fff!important;border-color:transparent!important}
+.btn-es:hover .es-x,.btn-es:focus-visible .es-x,.btn-es:active .es-x{max-width:7em;opacity:1}
 .btn-magic .sp{position:absolute;left:50%;top:50%;width:var(--s,14px);height:var(--s,14px);margin:calc(var(--s,14px)/-2) 0 0 calc(var(--s,14px)/-2);fill:#fff;opacity:0;pointer-events:none;transform:scale(0)}
 .btn-magic:hover .sp,.btn-magic:focus-visible .sp{animation:pop 1.15s cubic-bezier(.16,1,.3,1) var(--d,0s) 1 both}
 @keyframes pop{
@@ -202,7 +206,7 @@ h1{font-size:clamp(2.3rem,min(5vw,8.4vh),4.4rem);line-height:1.05;font-weight:80
 .holes rect{fill:rgba(var(--tint),.55)}
 .track{fill:rgba(var(--tint),.2)}.prog{fill:rgb(var(--acc));transform-box:fill-box;transform-origin:left;transform:scaleX(.05)}.head{fill:#fff}
 .gc{mix-blend-mode:screen;opacity:.8}.gc.c1{fill:rgb(var(--acc))}.gc.c2{fill:rgb(var(--acc2))}.gc.c3{fill:rgb(var(--hi))}
-.bez{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:1}.anc{fill:#fff}
+.bez{fill:none!important;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:1}.anc{fill:#fff}
 .dt{fill:rgba(var(--tint),.5)}.ln{fill:rgb(var(--acc));transform-box:fill-box;transform-origin:left}.ln.l2{fill:rgb(var(--acc2))}.ln.l3{fill:rgb(var(--hi))}.ln.l4{fill:rgb(var(--acc2))}.cur{fill:#fff}
 .horn{fill:rgb(var(--acc))}.wv{fill:none;stroke:rgb(var(--hi));stroke-width:4;stroke-linecap:round}
 .feature-body{display:grid;padding:0 1.6rem 1.7rem}

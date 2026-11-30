@@ -41,9 +41,10 @@ h1,h2,h3{font-weight:800;color:var(--s-head)}
 .top .bar:has(>nav)>nav{justify-self:center}
 .top .bar:has(>nav)>.btn,.top .bar:has(>nav)>.acct{grid-column:3;grid-row:1;justify-self:end}
 .top .bar:has(>nav) .acct-btn{width:32px;height:32px;font-size:.78rem}
-.top nav a{color:var(--s-nav-ink);font-weight:600;padding:.42rem 1rem;border-radius:999px;text-shadow:none!important}
-.top nav a::after{display:none}
-.top nav a:hover,.top nav a:focus-visible{color:rgb(var(--acc));background:var(--s-bg)}
+.top nav a{color:var(--s-nav-ink);font-weight:600;padding:.42rem 1rem;border-radius:999px;text-shadow:none!important;transition:color .28s ease,background-color .28s ease,transform .24s cubic-bezier(.22,1,.36,1)}
+.top nav a::after{display:block;background:linear-gradient(100deg,transparent,rgba(var(--acc),.26) 45%,rgba(var(--acc2),.26) 55%,transparent)}
+.top nav a:hover,.top nav a:focus-visible{color:rgb(var(--acc));background:var(--s-bg);transform:translateY(-1px)}
+.top nav a:hover::after,.top nav a:focus-visible::after{animation:shine .75s ease-out forwards}
 .top nav a[aria-current],.top nav a.on,.top nav li.on a{background:var(--s-bg);color:rgb(var(--acc))}
 .brand{color:var(--s-head)}
 .burger{color:var(--s-head);border-color:rgba(60,80,150,.3);grid-column:3;grid-row:1;justify-self:end}
@@ -65,6 +66,10 @@ h1,h2,h3{font-weight:800;color:var(--s-head)}
 
 /* cards: pale, flat, pastel in turn */
 .card,.tile,.feature,.classic,.svc{background:var(--s-surface);border:1px solid rgba(60,80,150,.1);color:var(--fg)}
+:root:not([data-theme=dark]) .feature .gc{mix-blend-mode:normal!important;opacity:.78!important}
+:root:not([data-theme=dark]) .feature .bez{fill:none!important;stroke:#2f4377!important;stroke-width:3.4!important;stroke-dasharray:1}
+:root:not([data-theme=dark]) .feature .anc{fill:rgb(79,110,247)!important;stroke:#fff!important;stroke-width:1.5}
+:root:not([data-theme=dark]) .feature .head,:root:not([data-theme=dark]) .feature .cur{fill:#2f4377!important;stroke:none!important}
 .card:hover{border-color:rgba(79,110,247,.4)}
 .card::after{background:linear-gradient(115deg,transparent 30%,rgba(79,110,247,.7) 50%,transparent 70%) 0 0/300% 100%}
 :is(.skills-grid,.a-grid,.proj-grid,.wyg-grid,.steps,.journal-grid)>.card:nth-child(3n+1){background:var(--p1)}
@@ -141,10 +146,11 @@ dialog.fbx[open]{animation:fbxin .25s ease both}@keyframes fbxin{from{opacity:0;
 .fbx-flist span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbx-flist em{font-style:normal;color:var(--muted);font-size:.78rem}
 .fbx-flist button{border:0;background:none;color:var(--fg);font-size:1.2rem;line-height:1;width:28px;height:28px;border-radius:50%;cursor:pointer}.fbx-flist button:hover{background:rgba(79,110,247,.18)}
 
-/* ES button: shows "ES", opens up to "Explore Skills" on hover or focus */
-.btn-es{display:inline-flex;align-items:baseline;white-space:nowrap;letter-spacing:.04em;font-weight:700}
-.btn-es .es-x{display:inline-block;max-width:0;overflow:hidden;opacity:0;vertical-align:bottom;transition:max-width .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease .1s}
-.btn-es:hover .es-x,.btn-es:focus-visible .es-x,.btn-es:active .es-x{max-width:6em;opacity:1}
+/* ES button: shows "ES", slowly expands to "Explore Skills" on hover with black background, white text, no border */
+.btn-es{display:inline-flex;align-items:baseline;white-space:nowrap;letter-spacing:.04em;font-weight:700;transition:background-color .92s cubic-bezier(.22,1,.36,1),color .92s cubic-bezier(.22,1,.36,1),border-color .92s cubic-bezier(.22,1,.36,1),padding .92s cubic-bezier(.22,1,.36,1)}
+.btn-es .es-x{display:inline-block;max-width:0;overflow:hidden;opacity:0;vertical-align:bottom;transition:max-width .95s cubic-bezier(.22,1,.36,1),opacity .85s ease .12s}
+.btn-es:hover,.btn-es:focus-visible,.btn-es:active{background:#000!important;color:#fff!important;border-color:transparent!important}
+.btn-es:hover .es-x,.btn-es:focus-visible .es-x,.btn-es:active .es-x{max-width:7em;opacity:1}
 
 /* welcome message after the first log in */
 .wl{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(10,14,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease}

@@ -42,13 +42,30 @@
   function saveSession(j){try{localStorage.setItem('sk_sess',JSON.stringify({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,provider:'email'}))}catch(e){}}
   function home(){location.replace(web?'./':'index.html')}
   function say(id,t,c){var m=$('#'+id);if(m){m.textContent=t||'';m.className='su-msg'+(c?' '+c:'')}}
+  function sayDup(id,prefillEm){
+    var m=$('#'+id);if(!m)return;
+    m.className='su-msg bad';
+    m.innerHTML='<span class="su-dup-err">Already Registered to us</span> <button type="button" class="su-dup-login">Login</button>';
+    var btn=m.querySelector('.su-dup-login');
+    if(btn)btn.addEventListener('click',function(){goLoginPrefill(prefillEm||data.email||'')});
+  }
+  function goLoginPrefill(em){
+    close();
+    var f=document.getElementById('f-login');
+    if(f){
+      var i=document.getElementById('li-email');if(i&&em){i.value=em;var w=i.closest('.af');if(w)w.classList.remove('bad')}
+      var p=document.getElementById('li-pw');if(p)p.focus();
+      return;
+    }
+    location.href=(web?'login':'login.html')+(em?'?prefill='+encodeURIComponent(em):'');
+  }
   function busy(b,on,label){b.disabled=on;if(label)b.textContent=label}
 
   function field(id,label,type,extra){return '<div class="af"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" placeholder=" " '+(extra||'')+'></div>'}
   function build(){
     el=document.createElement('div');el.className='su';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','su-h');
     el.innerHTML='<div class="su-load" aria-hidden="true"><i id="su-bar"></i></div><div class="su-card">'+
-      '<div class="su-top"><span class="su-logo">'+LOGO+'</span><button class="su-x" type="button" id="su-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+      '<div class="su-top"><span class="su-logo">'+LOGO+'</span></div>'+
       
       '<form class="su-step" data-s="0" novalidate><h2 id="su-h">What is your name?</h2><p class="su-sub">Create your SkillsKnowledge account. It takes less than a minute.</p>'+
         '<div class="su-two">'+field('su-fn','First name','text','autocomplete="given-name" maxlength="40"')+field('su-ln','Last name','text','autocomplete="family-name" maxlength="40"')+'</div><p class="su-msg" id="su-m0" role="alert"></p>'+
@@ -70,8 +87,7 @@
       '<div class="su-step su-done" data-s="5" hidden><svg class="su-tick" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46"/><path d="M28 50l14 14 27-30"/></svg><h2>Account created</h2><p class="su-sub">Now log in with your details.</p></div>'+
     '</div>';
     document.body.appendChild(el);document.body.style.overflow='hidden';
-    $('#su-x').addEventListener('click',close);$('#su-back0').addEventListener('click',close);
-    el.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+    $('#su-back0').addEventListener('click',close);
     [].forEach.call(el.querySelectorAll('[data-to]'),function(b){b.addEventListener('click',function(){show(+b.dataset.to)})});
     $('[data-eye]').addEventListener('click',function(){var i=$('#su-pw'),s=i.type==='password';i.type=s?'text':'password';$('#su-pw2').type=i.type;this.setAttribute('aria-label',s?'Hide password':'Show password')});
     el.addEventListener('submit',function(e){e.preventDefault();var n=+e.target.dataset.s;[stepName,stepEmail,stepPassword,verify,finish][n]()});
@@ -95,10 +111,19 @@
     if(l.length<1){say('su-m0','Enter your last name.','bad');return}
     data.first=f;data.last=l;say('su-m0','');show(1);
   }
+  function checkReg(opts){
+    if(!ready)return Promise.resolve({registered:false});
+    return api('/rest/v1/rpc/check_signup_registered',opts).then(function(r){return r||{registered:false}},function(){return {registered:false}});
+  }
   function stepEmail(){
-    var v=$('#su-em').value.trim().toLowerCase();
+    var v=$('#su-em').value.trim().toLowerCase(),b=$('#su-em').closest('form').querySelector('.btn');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say('su-m1','Enter a real email address, like name@example.com.','bad');return}
-    data.email=v;say('su-m1','');show(2);
+    busy(b,true,'Checking…');say('su-m1','');
+    checkReg({p_email:v}).then(function(r){
+      busy(b,false,'Next');
+      if(r&&r.registered){sayDup('su-m1',v);return}
+      data.email=v;say('su-m1','');show(2);
+    },function(){busy(b,false,'Next');data.email=v;say('su-m1','');show(2)});
   }
   function stepPassword(){
     var p=$('#su-pw').value,b=$('#su-pw').closest('form').querySelector('.btn');
@@ -107,13 +132,17 @@
     if(isBlockedRegion()){say('su-m2','Something went wrong. Please try again.','bad');return}
     if(!ready){say('su-m2','The database is not connected yet, so accounts cannot be created.','bad');return}
     busy(b,true,'Sending code…');say('su-m2','');
-    api('/auth/v1/signup',{email:data.email,password:p,data:{full_name:data.first+' '+data.last,ref:refFromUrl()}}).then(function(j){
+    checkReg({p_email:data.email}).then(function(r){
+      if(r&&r.registered){busy(b,false,'Next');sayDup('su-m2',data.email);return null}
+      return api('/auth/v1/signup',{email:data.email,password:p,data:{full_name:data.first+' '+data.last,ref:refFromUrl()}});
+    }).then(function(j){
+      if(j===null)return;
       busy(b,false,'Next');
+      if(j&&j.user&&Array.isArray(j.user.identities)&&j.user.identities.length===0){sayDup('su-m2',data.email);return}
       if(j&&j.access_token){saveSession(j);data.uid=j.user&&j.user.id;data.token=j.access_token;show(4);return}
       toCode();
     },function(er){busy(b,false,'Next');
-      /* an email that already has an account looks exactly like a new one, so nobody can use this form to find out who is registered */
-      if(er.message==='exists'){toCode();return}
+      if(er.message==='exists'){sayDup('su-m2',data.email);return}
       say('su-m2',er.message,'bad')});
   }
   function toCode(){
@@ -148,9 +177,14 @@
     if(n.length<6||n.length>20){say('su-m4','Username must be 6 to 20 characters long.','bad');return}
     if(RESERVED.indexOf(n)>-1){say('su-m4','That username is reserved.','bad');return}
     say('su-m4','Checking…');
-    nameT=setTimeout(function(){api('/rest/v1/rpc/username_free',{name:n},data.token).then(function(f){
-      if(i.value.toLowerCase()!==n)return;if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else say('su-m4','That username is already taken.','bad')},
-      function(){say('su-m4','Could not check right now. Try again.','bad')})},350);
+    nameT=setTimeout(function(){checkReg({p_username:n}).then(function(r){
+      if(i.value.toLowerCase()!==n)return;
+      if(r&&r.registered){sayDup('su-m4',data.email);return}
+      return api('/rest/v1/rpc/username_free',{name:n},data.token).then(function(f){
+        if(i.value.toLowerCase()!==n)return;
+        if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else sayDup('su-m4',data.email);
+      });
+    },function(){say('su-m4','Could not check right now. Try again.','bad')})},350);
   }
   /* back to the log in screen: the new member signs in once, then the home page greets them */
   function toLogin(){

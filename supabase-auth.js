@@ -100,6 +100,24 @@
         return 'Almost done. Check your email and click the link to confirm.';
       });
     };
+  window.skAuth.verifyEmailChange=function(em,code){
+      if(!em||!code)return Promise.reject(new Error('Enter the 6-digit code from your email.'));
+      return api('/auth/v1/verify',{type:'email_change',email:String(em).trim().toLowerCase(),token:String(code).trim()}).then(function(j){
+        var tok=j&&j.access_token;
+        try{localStorage.removeItem('sk_sess');localStorage.removeItem('sk_user')}catch(e){}
+        if(tok){
+          fetch(url+'/auth/v1/logout',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'}}).catch(function(){});
+        }
+        return true;
+      },function(er){
+        if(/expired|invalid|otp|token/i.test((er&&er.message)||''))throw new Error('That code is wrong or has expired.');
+        throw er;
+      });
+    };
+  window.skAuth.resendEmailChange=function(em){
+      if(!em)return Promise.reject(new Error('Email address missing.'));
+      return api('/auth/v1/resend',{type:'email_change',email:String(em).trim().toLowerCase()}).then(function(){return true});
+    };
   if(err&&/banned|blocked|user_banned/i.test(err+location.search+location.hash)){window.addEventListener('DOMContentLoaded',function(){if(window.skTerminated)window.skTerminated(null)});err=''}
   if(err)window.addEventListener('DOMContentLoaded',function(){var f=document.querySelector('.aform:not([hidden]) .aalert');if(f){f.textContent=err+' You can log in with your email or username and password instead.';f.className='aalert';f.hidden=false}});
 })();

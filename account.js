@@ -554,103 +554,54 @@
   }
   function usernameStep(u){openUsernameModal(u,false)}
 
-  /* Smooth Email edit + 6-digit OTP verification window (matches signup flow) */
-  function openEmailModal(u,onChanged){
+  /* Sleek Change Email window -> submits change, logs out & opens Login verification screen */
+  function openEmailModal(u){
     if($('.un-back'))return;
-    var cool=0,coolT=0,targetEmail='';
-    var d=overlay('<div class="un-box un-modal" role="dialog" aria-modal="true" aria-labelledby="em-h">'+
+    var d=overlay('<div class="un-box un-modal em-modal" role="dialog" aria-modal="true" aria-labelledby="em-h">'+
       '<button class="un-x" type="button" id="em-close" aria-label="Close">&times;</button>'+
       '<form class="un-view" id="em-s1" novalidate>'+
-        '<h2 id="em-h">Change email</h2>'+
-        '<p>Current email: <b>'+esc(u.email)+'</b>. We will send a 6-digit verification code to your new email.</p>'+
-        '<div class="un-in"><input id="em-new" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com"></div>'+
+        '<div class="em-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg></div>'+
+        '<h2 id="em-h">Change Email</h2>'+
+        '<p class="em-sub">Update the email address linked to your account. For your security, you will verify the 6-digit code and sign in again.</p>'+
+        '<div class="em-curr"><span>Current email</span><b>'+esc(u.email)+'</b></div>'+
+        '<div class="un-in em-input"><input id="em-new" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Enter your new email address"></div>'+
         '<div class="un-st" id="em-st1" role="alert"></div>'+
-        '<div class="un-row"><button class="un-link" type="button" id="em-cancel">Cancel</button><button class="btn btn-solid btn-sm" type="submit" id="em-next">Send code</button></div>'+
+        '<div class="un-row"><button class="un-link" type="button" id="em-cancel">Cancel</button><button class="btn btn-solid btn-sm" type="submit" id="em-next">Change Email</button></div>'+
       '</form>'+
-      '<form class="un-view" id="em-s2" hidden novalidate>'+
-        '<h2>Check your new email</h2>'+
-        '<p id="em-sent"></p>'+
-        '<div class="un-in em-code-in"><input id="em-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000"></div>'+
-        '<div class="un-st" id="em-st2" role="alert"></div>'+
-        '<div class="un-row"><button class="un-link" type="button" id="em-resend">Send a new code</button><button class="btn btn-solid btn-sm" type="submit" id="em-ver">Verify</button></div>'+
-      '</form>'+
-      '<div class="un-view un-done" id="em-s3" hidden>'+
-        '<svg class="un-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>'+
-        '<h2>Email updated</h2>'+
-      '</div>'+
     '</div>');
     d.classList.add('ph-back');
-    var s1=$('#em-s1',d),s2=$('#em-s2',d),s3=$('#em-s3',d),emIn=$('#em-new',d),codeIn=$('#em-code',d),
-      st1=$('#em-st1',d),st2=$('#em-st2',d),nextBtn=$('#em-next',d),verBtn=$('#em-ver',d),resBtn=$('#em-resend',d);
+    var s1=$('#em-s1',d),emIn=$('#em-new',d),st1=$('#em-st1',d),nextBtn=$('#em-next',d);
     function say(el,t,c){el.textContent=t||'';el.className='un-st'+(c?' '+c:'')}
     function niceEm(m){
       if(/rate limit|too many|security purposes|seconds/i.test(m))return 'Too many tries. Please wait a minute and try again.';
       if(/already|registered|exists|used/i.test(m))return 'That email is already linked to another account.';
-      if(/expired|invalid|otp|token/i.test(m))return 'That code is wrong or has expired.';
       if(/valid email|invalid format/i.test(m))return 'Enter a real email address.';
       return m||'Something went wrong. Please try again.';
     }
     function shut(){
-      clearInterval(coolT);d.classList.add('out');setTimeout(function(){d.remove()},220);document.removeEventListener('keydown',onKey);
+      d.classList.add('out');setTimeout(function(){d.remove()},220);document.removeEventListener('keydown',onKey);
     }
     function onKey(e){if(e.key==='Escape')shut()}
     document.addEventListener('keydown',onKey);
     d.addEventListener('click',function(e){if(e.target===d)shut()});
     $('#em-close',d).addEventListener('click',shut);
     $('#em-cancel',d).addEventListener('click',shut);
-    codeIn.addEventListener('input',function(){this.value=this.value.replace(/\D/g,'')});
-    function startCool(){
-      cool=60;clearInterval(coolT);resBtn.disabled=true;
-      coolT=setInterval(function(){cool--;if(!document.body.contains(d)){clearInterval(coolT);return}
-        if(cool<=0){clearInterval(coolT);resBtn.disabled=false;resBtn.textContent='Send a new code'}else resBtn.textContent='Send a new code ('+cool+')'},1000);
-      resBtn.textContent='Send a new code (60)';
-    }
-    function requestChange(em,isResend){
-      return token().then(function(t){
-        if(!t)throw new Error('Please log in again.');
-        return api('/auth/v1/user',{method:'PUT',token:t,body:{email:em}});
-      }).then(function(){
-        targetEmail=em;
-        $('#em-sent',d).textContent='We sent a 6-digit code to '+em+'. Open your email, copy the code and type it here. Check Spam if you do not see it.';
-        if(isResend)say(st2,'A new code is on its way.','ok');else say(st2,'');
-        s1.hidden=true;s2.hidden=false;s3.hidden=true;
-        startCool();setTimeout(function(){codeIn.focus()},40);
-      });
-    }
     s1.addEventListener('submit',function(e){
       e.preventDefault();
       var v=emIn.value.trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say(st1,'Enter a real email address, like name@example.com.','bad');return}
       if(v===(u.email||'').toLowerCase()){say(st1,'Enter a different email address from your current one.','bad');return}
-      nextBtn.disabled=true;nextBtn.textContent='Sending code…';say(st1,'');
-      requestChange(v,false).then(function(){
-        nextBtn.disabled=false;nextBtn.textContent='Send code';
+      nextBtn.disabled=true;nextBtn.textContent='Updating…';say(st1,'');
+      token().then(function(t){
+        if(!t)throw new Error('Please log in again.');
+        return api('/auth/v1/user',{method:'PUT',token:t,body:{email:v}}).then(function(){return t});
+      }).then(function(t){
+        return api('/auth/v1/logout',{method:'POST',token:t}).catch(function(){}).then(function(){
+          clear();
+          location.replace((web?'login':'login.html')+'?email_change=1&email='+encodeURIComponent(v));
+        });
       },function(er){
-        nextBtn.disabled=false;nextBtn.textContent='Send code';say(st1,niceEm(er.message),'bad');
-      });
-    });
-    resBtn.addEventListener('click',function(){
-      if(!targetEmail||cool>0)return;
-      requestChange(targetEmail,true).catch(function(er){say(st2,niceEm(er.message),'bad')});
-    });
-    s2.addEventListener('submit',function(e){
-      e.preventDefault();
-      var code=codeIn.value.trim();
-      if(code.length<6){say(st2,'Type the 6-digit code from your email.','bad');return}
-      verBtn.disabled=true;verBtn.textContent='Checking…';say(st2,'');
-      api('/auth/v1/verify',{method:'POST',body:{type:'email_change',email:targetEmail,token:code}}).then(function(j){
-        if(j&&j.access_token){
-          var old=sess()||{};
-          wr(KEY,{access:j.access_token,refresh:j.refresh_token||old.refresh,exp:Date.now()+(j.expires_in||3600)*1000,provider:old.provider||'email'});
-        }
-        return loadUser();
-      }).then(function(nx){
-        verBtn.disabled=false;verBtn.textContent='Verify';
-        s1.hidden=true;s2.hidden=true;s3.hidden=false;
-        setTimeout(function(){shut();if(onChanged&&nx)onChanged(nx)},1250);
-      },function(er){
-        verBtn.disabled=false;verBtn.textContent='Verify';
-        say(st2,niceEm(er.message),'bad');
+        nextBtn.disabled=false;nextBtn.textContent='Change Email';say(st1,niceEm(er.message),'bad');
       });
     });
     setTimeout(function(){emIn.focus()},50);
