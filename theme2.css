@@ -96,7 +96,7 @@ footer{background:var(--s-nav);border-top:1px solid var(--line);color:var(--fg)}
 
 
 /* feedback window */
-dialog.fbx{width:min(94vw,640px);max-width:none;padding:0;border:0;border-radius:16px;background:rgb(var(--card-rgb));color:var(--fg);box-shadow:0 24px 70px rgba(30,50,120,.3);overflow:hidden}
+dialog.fbx{width:min(94vw,640px);max-width:none;padding:0;border:0;border-radius:16px;background:rgb(var(--card-rgb));color:var(--fg);box-shadow:0 24px 70px rgba(30,50,120,.3);overflow-y:auto;max-height:calc(100dvh - 24px)}
 dialog.fbx::backdrop{background:rgba(20,28,56,.5)}
 dialog.fbx[open]{animation:fbxin .25s ease both}@keyframes fbxin{from{opacity:0;transform:translateY(10px)}}
 .fbx-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;border-bottom:1px solid var(--line)}
@@ -117,7 +117,7 @@ dialog.fbx[open]{animation:fbxin .25s ease both}@keyframes fbxin{from{opacity:0;
 .fbx-ed{min-height:170px;max-height:42vh;overflow:auto;padding:.8rem .9rem;border-radius:10px;background:rgba(79,110,247,.07);color:var(--fg);outline:0;font:400 1rem/1.6 var(--f-body);word-break:break-word}
 .fbx-ed:focus{background:rgba(79,110,247,.12)}.fbx-ed:empty::before{content:attr(data-ph);color:var(--dim);pointer-events:none}
 .fbx-msg{margin:0;min-height:1.2em;font:600 .85rem var(--f-body);color:var(--muted)}.fbx-msg.err{color:#c0392b}
-.fbx-bar{display:flex;justify-content:flex-end;gap:.6rem}
+.fbx-bar{display:flex;justify-content:flex-end;gap:.6rem;position:sticky;bottom:0;padding:.8rem 0 .2rem;background:rgb(var(--card-rgb))}
 .fbx-done{display:grid;justify-items:center;text-align:center;gap:.7rem;padding:2.2rem 1.3rem}.fbx-done h2{margin:0;color:#2fa866}.fbx-done p{margin:0;color:var(--muted)}
 .fbx-tick{width:80px;height:80px}.fbx-tick circle{fill:none;stroke:#2fd27a;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:fbxtk .6s ease forwards}.fbx-tick path{fill:none;stroke:#2fd27a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:fbxtk .4s .5s ease forwards}@keyframes fbxtk{to{stroke-dashoffset:0}}
 

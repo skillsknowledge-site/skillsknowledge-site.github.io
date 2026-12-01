@@ -90,7 +90,7 @@
 .su-row{display:flex;gap:.7rem;align-items:center;justify-content:space-between}
 .su-link{border:0;background:none;color:rgb(var(--acc));font:700 .86rem var(--f-body);cursor:pointer;padding:.3rem 0}
 .su-link:disabled{color:var(--muted);cursor:default}
-.su-link:hover:not(:disabled){text-decoration:underline}
+.su-link:hover:not(:disabled){text-decoration:none}
 .su-card .btn{border-radius:99px;padding:.82rem 1.7rem}
 .su-card .btn[disabled]{opacity:.5;cursor:default}
 .su-at{position:relative}
