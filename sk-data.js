@@ -15,29 +15,6 @@
 var SESSION_KEY='sk-admin-session',DRAFT_KEY='sk-admin-draft',PV_KEY='sk_preview_draft';
 var PAGES={about:'about.html',login:'login.html',video:'video.html',graphics:'graphics.html',code:'code.html'};
 var RAW_KEYS={art:1,bg:1};              /* fields that may hold SVG / CSS and are not escaped */
-function isBlockedRegion(){
-  try{
-    if(document.body&&document.body.classList.contains('adm'))return false;
-    var z='';
-    try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-    if(/^asia\/(jerusalem|tel_aviv)$/i.test(z))return true;
-    var l=(navigator.language||'').trim();
-    var ls=Array.isArray(navigator.languages)?navigator.languages:[];
-    if(!z&&(/[-_]IL$/i.test(l)||/^he\b/i.test(l)||ls.some(function(x){return /[-_]IL$/i.test(String(x||''))||/^he\b/i.test(String(x||''))})))return true;
-  }catch(e){}
-  return false;
-}
-if(isBlockedRegion()){
-  try{localStorage.removeItem('sk_sess');localStorage.removeItem('sk_user');localStorage.removeItem('sk_welcome');localStorage.removeItem('sk_after');localStorage.removeItem('sk_ref');localStorage.removeItem('sk_rates');sessionStorage.removeItem('sk_recovery')}catch(e){}
-  try{
-    document.documentElement.setAttribute('data-sk-blocked','1');
-    var bs=document.createElement('style');
-    bs.id='sk-region-lock';
-    bs.textContent='html[data-sk-blocked="1"],html[data-sk-blocked="1"] body{overflow:hidden!important;background:#090b10!important}html[data-sk-blocked="1"] header,html[data-sk-blocked="1"] main,html[data-sk-blocked="1"] footer,html[data-sk-blocked="1"] .bgfx,html[data-sk-blocked="1"] .snow{display:none!important}';
-    document.head.appendChild(bs);
-  }catch(e){}
-}
-
 function get(k){try{return JSON.parse(window.localStorage.getItem(k))}catch(e){return null}}
 function put(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function del(k){try{window.localStorage.removeItem(k)}catch(e){}}
@@ -161,7 +138,7 @@ applyCounts();
 
 window.SK={
   list:list,rawList:rawList,setting:setting,counts:counts,word:word,data:data,admin:admin,
-  pageOn:pageOn,esc:esc,blockedRegion:isBlockedRegion,
+  pageOn:pageOn,esc:esc,
   DRAFT_KEY:DRAFT_KEY,SESSION_KEY:SESSION_KEY,
   store:{get:get,put:put,del:del}
 };
