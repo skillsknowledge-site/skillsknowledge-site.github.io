@@ -174,4 +174,9 @@
 @media (prefers-reduced-motion:reduce){.ph-modal,.un-modal,.un-back.ph-back{animation:none}}
 
 /* the country list sits above the cards below it */
-#acct .ac-grid .card.ac-wide{position:relative;z-index:20}
+#acct .ac-grid .card.ac-wide{position:relative;z-index:2}
+
+/* notification sub headings: Website > Important | Announces */
+.ntf-sub{flex-basis:100%;display:flex;gap:.5rem;margin-top:.3rem}
+.ntf-subtab{border:0;background:none;color:var(--muted);font:700 .8rem var(--f-body);padding:.25rem .1rem;margin-right:.7rem;cursor:pointer;border-bottom:2px solid transparent}
+.ntf-subtab.on{color:inherit;border-bottom-color:currentColor}
