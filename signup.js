@@ -92,7 +92,7 @@
     var bar=$('#su-bar');if(bar)bar.style.width=Math.min(100,Math.round((n+1)/6*100))+'%';
     var f=el.querySelector('.su-step:not([hidden]) input');if(f)setTimeout(function(){f.focus()},40);
   }
-  function close(){if(!el)return;clearInterval(coolT);el.remove();el=null;document.body.style.overflow='';
+  function close(){if(!el)return;clearInterval(coolT);var gone=el;gone.classList.add('out');setTimeout(function(){gone.remove()},220);el=null;document.body.style.overflow='';
     if(location.hash==='#signup')history.replaceState(null,'',location.pathname+location.search)}
 
   function stepName(){

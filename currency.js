@@ -20,10 +20,10 @@
     if(/^Australia\//.test(z))return 'AU';
     var l=(navigator.language||'').split('-')[1];l=(l||'').toUpperCase();if(C[l])return l;return ''}
   var cc=country();
-  var cur=(cc&&C[cc]?C[cc][2]:'USD');
+  var cur=(cc&&C[cc]?C[cc][2]:'EUR');
   function apply(r){var ok=false;Object.keys(r||{}).forEach(function(k){if(r[k]>0){RATES[k]=r[k];ok=true}});return ok}
   try{var st=JSON.parse(localStorage.getItem('sk_rates')||'null');if(st&&st.r)apply(st.r)}catch(e){}
-  function fmt(pkr,code){code=code||cur;var v=pkr/RATES.PKR*(RATES[code]||1);if(!RATES[code])code='USD';
+  function fmt(pkr,code){code=code||cur;if(!RATES[code])code='EUR';var v=pkr/RATES.PKR*RATES[code];
     var big=RATES[code]>=50;
     try{var s=new Intl.NumberFormat('en-US',{style:'currency',currency:code,minimumFractionDigits:big?0:2,maximumFractionDigits:big?0:2}).format(v);return code==='PKR'?s.replace(/^PKR\s?/,'PKR '):s}catch(e){return Math.round(v)+' '+code}}
   function live(){var s=null;try{s=JSON.parse(localStorage.getItem('sk_rates')||'null')}catch(e){}

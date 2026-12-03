@@ -154,3 +154,13 @@ window.SK={
   var t=0;function later(){clearTimeout(t);t=setTimeout(clean,60)}
   document.addEventListener('DOMContentLoaded',function(){clean();try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}});
 })();
+
+/* every <dialog> fades out when it closes (and in when it opens, see style.css) */
+(function(){var P=window.HTMLDialogElement&&HTMLDialogElement.prototype;if(!P||P.__skFade)return;P.__skFade=1;var orig=P.close;
+  P.close=function(r){var d=this;if(!d.open||d.classList.contains('is-closing'))return;
+    var still=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.classList.contains('reduce-motion');
+    if(still)return orig.call(d,r);
+    d.classList.add('is-closing');var done=false;function fin(){if(done)return;done=true;d.classList.remove('is-closing');orig.call(d,r)}
+    d.addEventListener('animationend',function f(e){if(e.target!==d)return;d.removeEventListener('animationend',f);fin()});setTimeout(fin,360)};
+  document.addEventListener('cancel',function(e){var d=e.target;if(d&&d.tagName==='DIALOG'){e.preventDefault();d.close()}},true);
+})();

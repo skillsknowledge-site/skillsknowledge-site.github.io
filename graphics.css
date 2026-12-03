@@ -123,3 +123,9 @@
 @keyframes pShow{0%,45%{opacity:0}55%,86%{opacity:1}96%,100%{opacity:0}}
 @keyframes pNib{0%{opacity:1}56%{opacity:1}62%,100%{opacity:0}}
 @keyframes pSw{0%,60%{transform:scale(0)}68%{transform:scale(1.35)}74%,92%{transform:scale(1)}100%{transform:scale(0)}}
+
+/* menu in the middle of the bar */
+.top .bar:has(>nav){display:grid;grid-template-columns:1fr auto 1fr;gap:1rem}
+.top .bar:has(>nav)>nav{justify-self:center}
+.top .bar:has(>nav)>.btn{grid-column:3;grid-row:1;justify-self:end}
+@media (max-width:860px){.top .bar:has(>nav){display:flex}.top .bar:has(>nav)>.brand{margin-right:auto}}

@@ -14,7 +14,7 @@
   function loadFonts(){if(loaded)return;loaded=true;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS.map(function(f){return 'family='+f.replace(/ /g,'+')}).join('&')+'&display=swap';document.head.appendChild(l)}
   function build(){
     var d=document.createElement('dialog');d.className='fbx';d.setAttribute('aria-labelledby','fbx-t');
-    d.innerHTML='<form novalidate><div class="fbx-head"><h2 id="fbx-t">New comment</h2><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
+    d.innerHTML='<form novalidate><div class="fbx-head"><div><h2 id="fbx-t">New comment</h2><p class="fbx-sub" id="fbx-sub">You can also use this to send feedback.</p></div><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
       '<div class="fbx-body" data-form>'+
       '<label class="fbx-f"><span>Your email</span><input id="fbx-email" type="email" autocomplete="email" placeholder="you@example.com"></label>'+
       '<div class="fbx-f" data-rate><span>Rating <i>(required)</i></span><div class="fbx-stars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" role="radio" aria-checked="false" aria-label="'+n+' star'+(n>1?'s':'')+'" data-s="'+n+'"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>'}).join('')+'</div></div>'+
@@ -76,7 +76,7 @@
   }
   function open(m){
     loadFonts();dlg=dlg||build();mode=m;rating=0;saved=null;files=[];dlg._draw();
-    $('#fbx-t',dlg).textContent=m==='comment'?'New comment':'New complaint';
+    $('#fbx-t',dlg).textContent=m==='comment'?'New comment':'New complaint';$('#fbx-sub',dlg).hidden=m!=='comment';
     $('[data-rate]',dlg).hidden=m!=='comment';
     $('[data-lbl]',dlg).textContent=m==='comment'?'Your comment':'Your complaint';
     $('.fbx-ed',dlg).setAttribute('data-ph',m==='comment'?'Tell us what worked and what did not':'Describe the problem in as much detail as you can');

@@ -16,10 +16,26 @@
   function shell(inner){root.innerHTML='<div class="pt"><a class="pt-back" href="account">&larr; Profile and settings</a><h1>Points</h1>'+inner+'</div>'}
   function say(t){var m=document.getElementById('pt-msg');if(m){m.textContent=t||'';m.hidden=!t}}
 
+  var H=null;
+  function histHtml(){
+    var rows=Array.isArray(H)?H:null;
+    if(!rows)rows=S.referrals.filter(function(r){return r.status==='approved'}).map(function(r){return {at:r.created_at,kind:'earn',points:1,note:'Reference approved: '+r.who}});
+    var list=rows.length?'<ul class="pt-hl">'+rows.slice(0,40).map(function(h){var plus=h.kind==='earn';
+      return '<li><i class="'+(plus?'up':'dn')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(plus?'M12 18V6M7 11l5-5 5 5':'M12 6v12M7 13l5 5 5-5')+'"/></svg></i><span><b>'+esc(h.note||(plus?'Points added':'Points used'))+'</b><em>'+day(h.at)+'</em></span><strong class="'+(plus?'up':'dn')+'">'+(plus?'+':'&minus;')+h.points+'</strong></li>'}).join('')+'</ul>':'<p class="pt-none">No points activity yet. Points you earn or use will appear here.</p>';
+    return '<section class="card pt-hist" id="pt-hist"><h2>Points history</h2>'+list+'</section>';
+  }
   function render(){
     clearInterval(tick);
     var worth=S.balance*S.usd_per_point*S.usd_to_pkr,one=S.usd_per_point*S.usd_to_pkr,M=function(n){return window.SKM?SKM.fmt(n):''};
-    var top='<div class="pt-bal card"><div><span>Your points</span><b>'+S.balance+'</b><em class="pt-level">Level '+(S.level||0)+'</em></div><p>'+(S.balance?'This takes about <b>'+M(worth)+'</b> off your next order at checkout.':'You have no usable points right now.')+'</p><small>1 point = '+M(one)+'. 10 points = '+M(one*10)+'.</small></div>';
+    var WIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/></svg>';
+    var top='<div class="pt-bal card"><div class="pb-h"><span class="pb-ic">'+WIC+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div></div>'+
+      '<span class="pb-l">Available balance</span><b class="pb-n">'+M(worth)+'</b>'+
+      '<p class="pb-p"><b>'+S.balance+'</b> point'+(S.balance===1?'':'s')+' &middot; 1 point = '+M(one)+'</p>'+
+      '<p class="pb-t">'+(S.balance?'This comes off your next order at checkout.':'You have no usable points right now.')+'</p>'+
+      '<div class="pb-act">'+(S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i><span>Share</span></button>':'')+
+      '<a class="pb-a" href="#pt-hist"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg></i><span>History</span></a>'+
+      '<a class="pb-a" href="checkout.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/></svg></i><span>Use points</span></a></div></div>';
+    var HI=histHtml();
     var L=S.limit,lv='';
     if(S.blocked){
       var bk=S.blocked,msg,dimmed=top+'<section class="card pt-way"><h2><span>1</span> Share your reference code</h2><p>Points are not available on this account right now.</p></section>';
@@ -64,7 +80,8 @@
       '<li>Points are added only after the new member presses <b>Approve Reference</b>. Everything is counted and stored securely on our server, and nobody can change it by hand.</li></ul></section>';
     var lots=S.lots.length?'<section class="card"><h2>Your usable points</h2><ul class="pt-list">'+S.lots.map(function(l){return '<li><span>'+l.left_pts+' point'+(l.left_pts>1?'s':'')+'</span><em>use before '+day(l.expires_at)+'</em></li>'}).join('')+'</ul></section>':'';
     var K=function(n){return window.SKM?SKM.fmt(n):n},way2='<section class="card pt-way soon"><h2><span>2</span> Another way to earn</h2><p>Every paid order gives you points: <b>'+S.per_k+' points for each '+K(1000)+' you spend</b> (under '+K(1000)+' = '+S.per_k+' points, '+K(2000)+' = '+(S.per_k*2)+', '+K(3000)+' = '+(S.per_k*3)+', and so on). The points arrive after we confirm your payment. Higher levels, reached with more orders, keep your points alive for longer.</p></section>';
-    shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2+lots);
+    shell(top+HI+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2+lots);
+    var sh=document.getElementById('pb-share'),lk=document.getElementById('pt-link');if(sh&&lk)sh.onclick=function(){lk.scrollIntoView({behavior:'smooth',block:'center'});lk.click()};
     var cp=document.getElementById('pt-link');
     if(cp){document.getElementById('pt-link').onclick=function(){var b=document.getElementById('pt-link');copy(new URL('login.html?ref='+encodeURIComponent(c.code),location.href).href,b,'Copy link')};
       var end2=new Date(c.expires_at).getTime();var el=document.getElementById('pt-left');
@@ -79,6 +96,6 @@
     if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,function(){fallback(text);ok()});else{fallback(text);ok()}}
   function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
   function load(){token().then(function(t){tok=t;if(!t){location.replace('login.html');return}
-    return call('/rest/v1/rpc/points_status',{},t).then(function(r){S=r;render()})}).catch(function(){shell('<p class="ac-msg bad">Points could not be loaded. Please refresh the page. If this keeps happening, the points database may not be set up yet.</p>')})}
+    return call('/rest/v1/rpc/points_status',{},t).then(function(r){S=r;return call('/rest/v1/rpc/points_history_list',{},t).then(function(h){H=h},function(){H=null}).then(function(){render()})})}).catch(function(){shell('<p class="ac-msg bad">Points could not be loaded. Please refresh the page. If this keeps happening, the points database may not be set up yet.</p>')})}
   if(!(C.url&&C.anon)){shell('<p class="ac-msg bad">The database is not connected yet.</p>')}else if(!sess()){location.replace('login.html')}else load();
 })();

@@ -26,7 +26,7 @@
 @keyframes fpulse{50%{transform:scale(1.08)}}
 
 /* Coding hero: a terminal types HTML, then CSS, then JavaScript, then backspaces and repeats (12 s) */
-.term{width:min(80%,330px);border-radius:12px;border:1px solid var(--line-hi);background:rgba(var(--bg-rgb),.94);overflow:hidden;text-align:left;margin-top:34px}
+.term{width:min(80%,330px);border-radius:20px;border:1px solid var(--line-hi);background:rgba(var(--bg-rgb),.94);overflow:hidden;text-align:left;margin-top:34px}
 .term .tb{display:flex;align-items:center;gap:6px;padding:.55rem .8rem;background:rgba(var(--tint),.1);font:600 .7rem var(--f-body);color:var(--muted)}
 .term .tb i{width:9px;height:9px;border-radius:50%;background:rgba(var(--tint),.45)}
 .term .tb span{margin-left:.4rem}

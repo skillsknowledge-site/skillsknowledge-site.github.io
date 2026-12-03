@@ -9,7 +9,7 @@
 .ap-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .ap-card{display:grid;gap:1rem;padding:clamp(18px,3vw,32px);border-radius:20px;background:#fff;box-shadow:0 10px 40px rgba(40,60,130,.08)}
 .ap-f{display:grid;gap:.4rem;font:700 .84rem var(--f-body);color:#1c2542}
-.ap-f input,.ap-f textarea,.ap-f select{width:100%;padding:.8rem .95rem;border-radius:10px;border:0;background:rgba(79,110,247,.08);color:#1c2542;font:500 .95rem var(--f-body);outline:none;resize:none}
+.ap-f input,.ap-f textarea,.ap-f select{width:100%;padding:.8rem .95rem;border-radius:14px;border:0;background:rgba(79,110,247,.08);color:#1c2542;font:500 .95rem var(--f-body);outline:none;resize:none}
 .ap-f textarea{min-height:240px}
 .ap-f input:focus,.ap-f textarea:focus,.ap-f select:focus{background:rgba(79,110,247,.15)}
 .ap-f ::placeholder{color:rgba(28,37,66,.4)}
