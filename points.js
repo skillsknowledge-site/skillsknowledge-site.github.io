@@ -28,7 +28,7 @@
     var worth=S.balance*S.usd_per_point*S.usd_to_pkr,one=S.usd_per_point*S.usd_to_pkr,M=function(n){return window.SKM?SKM.fmt(n):''};
     var ico=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
     var top='<div class="pt-bal card" id="pt-bal"><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
-      '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'History</button></div>'+
+      '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane" aria-label="History" title="History">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'</button></div>'+
       '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
       '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
       '<p class="pb-err" id="pb-err" role="alert" hidden>Not eligible yet</p>'+
@@ -69,7 +69,7 @@
       '<p>Thank you for being part of SkillsKnowledge. Every member has a personal reference link, made with their own reference code. Please copy your link and share it kindly with someone you know and trust, such as a friend, a classmate or a family member, who may enjoy our work. We would be very glad to welcome them.</p>'+
       '<p>When that person opens your link and creates an account (your code is filled in for them automatically), you will be told, and after they approve it you receive <b>1 point</b>.</p>'+
       (c?'<div class="pt-code"><code id="pt-c">'+esc(c.code)+'</code><div><button class="btn btn-solid btn-sm" type="button" id="pt-link">Copy link</button></div></div>'+
-        '<div class="pt-meter"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="'+c.used+' of '+c.max+' people joined"><i style="width:'+pct+'%"></i></div><b>'+c.used+' of '+c.max+' people joined</b><span>This code ends in <b id="pt-left"></b></span></div>'+
+        '<div class="pt-meter"><div class="pt-prog"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="'+c.used+' of '+c.max+' people joined"><i style="width:'+pct+'%"></i></div><em class="pt-pct">'+pct+'%</em><b>'+c.used+' of '+c.max+' people joined</b></div><span>This code ends in <b id="pt-left"></b></span></div>'+
         (people?'<ul class="pt-list">'+people+'</ul>':'<p class="pt-none">Nobody has joined with this code yet.</p>'):
         '<div class="pt-code none"><p>'+(S.referrals.length?'Your last code has ended. You can make a fresh one.':'You have not made a code yet. Press the button to start earning points.')+'</p><button class="btn btn-solid btn-sm" type="button" id="pt-gen">'+(S.referrals.length?'Generate new code':'Activate my points')+'</button></div>')+
       (L?'<p class="pt-warn bad" role="alert">You reached your limit. You cannot make more codes until '+day(L.resets_at)+'. If you try to make a code before that day, your Points will be blocked.</p>':'')+
