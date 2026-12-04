@@ -17,25 +17,25 @@
   function say(t){var m=document.getElementById('pt-msg');if(m){m.textContent=t||'';m.hidden=!t}}
 
   var H=null;
-  function histHtml(){
+  function histList(){
     var rows=Array.isArray(H)?H:null;
     if(!rows)rows=S.referrals.filter(function(r){return r.status==='approved'}).map(function(r){return {at:r.created_at,kind:'earn',points:1,note:'Reference approved: '+r.who}});
-    var list=rows.length?'<ul class="pt-hl">'+rows.slice(0,40).map(function(h){var plus=h.kind==='earn';
+    return rows.length?'<ul class="pt-hl">'+rows.slice(0,40).map(function(h){var plus=h.kind==='earn';
       return '<li><i class="'+(plus?'up':'dn')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(plus?'M12 18V6M7 11l5-5 5 5':'M12 6v12M7 13l5 5 5-5')+'"/></svg></i><span><b>'+esc(h.note||(plus?'Points added':'Points used'))+'</b><em>'+day(h.at)+'</em></span><strong class="'+(plus?'up':'dn')+'">'+(plus?'+':'&minus;')+h.points+'</strong></li>'}).join('')+'</ul>':'<p class="pt-none">No points activity yet. Points you earn or use will appear here.</p>';
-    return '<section class="card pt-hist" id="pt-hist"><h2>Points history</h2>'+list+'</section>';
   }
   function render(){
     clearInterval(tick);
     var worth=S.balance*S.usd_per_point*S.usd_to_pkr,one=S.usd_per_point*S.usd_to_pkr,M=function(n){return window.SKM?SKM.fmt(n):''};
-    var WIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/></svg>';
-    var top='<div class="pt-bal card"><div class="pb-h"><span class="pb-ic">'+WIC+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div></div>'+
-      '<span class="pb-l">Available balance</span><b class="pb-n">'+M(worth)+'</b>'+
-      '<p class="pb-p"><b>'+S.balance+'</b> point'+(S.balance===1?'':'s')+' &middot; 1 point = '+M(one)+'</p>'+
-      '<p class="pb-t">'+(S.balance?'This comes off your next order at checkout.':'You have no usable points right now.')+'</p>'+
-      '<div class="pb-act">'+(S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i><span>Share</span></button>':'')+
-      '<a class="pb-a" href="#pt-hist"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg></i><span>History</span></a>'+
-      '<a class="pb-a" href="checkout.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/></svg></i><span>Use points</span></a></div></div>';
-    var HI=histHtml();
+    var ico=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
+    var top='<div class="pt-bal card" id="pt-bal"><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
+      '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'History</button></div>'+
+      '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
+      '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
+      '<p class="pb-err" id="pb-err" role="alert" hidden>Not eligible yet</p>'+
+      '<div class="pb-act"><button type="button" class="pb-a" id="pb-wd"><i>'+ico('<path d="M12 5v10M7.5 10.5L12 15l4.5-4.5M5 19h14"/>')+'</i><span>Withdraw</span></button>'+
+      '<a class="pb-a" href="checkout.html"><i>'+ico('<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>')+'</i><span>Use points</span></a>'+
+      (S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i>'+ico('<path d="M7 17L17 7M9 7h8v8"/>')+'</i><span>Share</span></button>':'')+'</div></div>'+
+      '<div class="pb-pane pb-hp" id="pb-hpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-back" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>History</b><small>Points you earned and used</small></div></div>'+histList()+'</div></div>';
     var L=S.limit,lv='';
     if(S.blocked){
       var bk=S.blocked,msg,dimmed=top+'<section class="card pt-way"><h2><span>1</span> Share your reference code</h2><p>Points are not available on this account right now.</p></section>';
@@ -61,15 +61,15 @@
     if(!S.unlocked){
       shell(top+'<section class="card pt-lock"><h2>Points open soon</h2><p>To keep the system fair, points open a short time after you create your account. Please come back when the time below is over.</p><div class="pt-clock" id="pt-lock">'+left(S.secs_left*1000)+'</div></section>');
       var end=Date.now()+S.secs_left*1000;tick=setInterval(function(){var l=end-Date.now();if(l<=0){load();return}document.getElementById('pt-lock').textContent=left(l)},1000);return}
-    var c=S.code,dots='',people='';
-    if(c){for(var i=0;i<c.max;i++)dots+='<i class="'+(i<c.used?'on':'')+'"></i>';
+    var c=S.code,pct=0,people='';
+    if(c){pct=c.max?Math.min(100,Math.round(c.used/c.max*100)):0;
       people=S.referrals.filter(function(r){return r.current_code}).map(function(r){return '<li><span>'+esc(r.who)+'</span><em class="'+r.status+'">'+(r.status==='approved'?'Approved, 1 point added':'Waiting for approval')+'</em></li>'}).join('')}
     var way1='<section class="card pt-way"><h2><span>1</span> Share your reference code</h2>'+
       '<h3>Step 1: Copy your link and share it</h3>'+
       '<p>Thank you for being part of SkillsKnowledge. Every member has a personal reference link, made with their own reference code. Please copy your link and share it kindly with someone you know and trust, such as a friend, a classmate or a family member, who may enjoy our work. We would be very glad to welcome them.</p>'+
       '<p>When that person opens your link and creates an account (your code is filled in for them automatically), you will be told, and after they approve it you receive <b>1 point</b>.</p>'+
       (c?'<div class="pt-code"><code id="pt-c">'+esc(c.code)+'</code><div><button class="btn btn-solid btn-sm" type="button" id="pt-link">Copy link</button></div></div>'+
-        '<div class="pt-meter"><div class="pt-dots" aria-label="'+c.used+' of '+c.max+' people joined">'+dots+'</div><b>'+c.used+' of '+c.max+' people joined</b><span>This code ends in <b id="pt-left"></b></span></div>'+
+        '<div class="pt-meter"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="'+c.used+' of '+c.max+' people joined"><i style="width:'+pct+'%"></i></div><b>'+c.used+' of '+c.max+' people joined</b><span>This code ends in <b id="pt-left"></b></span></div>'+
         (people?'<ul class="pt-list">'+people+'</ul>':'<p class="pt-none">Nobody has joined with this code yet.</p>'):
         '<div class="pt-code none"><p>'+(S.referrals.length?'Your last code has ended. You can make a fresh one.':'You have not made a code yet. Press the button to start earning points.')+'</p><button class="btn btn-solid btn-sm" type="button" id="pt-gen">'+(S.referrals.length?'Generate new code':'Activate my points')+'</button></div>')+
       (L?'<p class="pt-warn bad" role="alert">You reached your limit. You cannot make more codes until '+day(L.resets_at)+'. If you try to make a code before that day, your Points will be blocked.</p>':'')+
@@ -80,7 +80,11 @@
       '<li>Points are added only after the new member presses <b>Approve Reference</b>. Everything is counted and stored securely on our server, and nobody can change it by hand.</li></ul></section>';
     var lots=S.lots.length?'<section class="card"><h2>Your usable points</h2><ul class="pt-list">'+S.lots.map(function(l){return '<li><span>'+l.left_pts+' point'+(l.left_pts>1?'s':'')+'</span><em>use before '+day(l.expires_at)+'</em></li>'}).join('')+'</ul></section>':'';
     var K=function(n){return window.SKM?SKM.fmt(n):n},way2='<section class="card pt-way soon"><h2><span>2</span> Another way to earn</h2><p>Every paid order gives you points: <b>'+S.per_k+' points for each '+K(1000)+' you spend</b> (under '+K(1000)+' = '+S.per_k+' points, '+K(2000)+' = '+(S.per_k*2)+', '+K(3000)+' = '+(S.per_k*3)+', and so on). The points arrive after we confirm your payment. Higher levels, reached with more orders, keep your points alive for longer.</p></section>';
-    shell(top+HI+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2+lots);
+    shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2+lots);
+    var bal=document.getElementById('pt-bal');
+    function flip(on){bal.classList.toggle('show-hist',on);document.getElementById('pb-hpane').setAttribute('aria-hidden',on?'false':'true');(document.getElementById(on?'pb-back':'pb-hist')||{focus:function(){}}).focus()}
+    document.getElementById('pb-hist').onclick=function(){flip(true)};document.getElementById('pb-back').onclick=function(){flip(false)};
+    var wd=document.getElementById('pb-wd'),er=document.getElementById('pb-err'),erT;wd.onclick=function(){er.hidden=false;clearTimeout(erT);erT=setTimeout(function(){er.hidden=true},3500)};
     var sh=document.getElementById('pb-share'),lk=document.getElementById('pt-link');if(sh&&lk)sh.onclick=function(){lk.scrollIntoView({behavior:'smooth',block:'center'});lk.click()};
     var cp=document.getElementById('pt-link');
     if(cp){document.getElementById('pt-link').onclick=function(){var b=document.getElementById('pt-link');copy(new URL('login.html?ref='+encodeURIComponent(c.code),location.href).href,b,'Copy link')};
