@@ -31,10 +31,11 @@
       '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane" aria-label="History" title="History">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'</button></div>'+
       '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
       '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
-      '<p class="pb-err" id="pb-err" role="alert" hidden>Not eligible yet</p>'+
+      '<p class="pb-ex">'+(S.lots.length?S.lots.map(function(l){return l.left_pts+' point'+(l.left_pts>1?'s':'')+' &middot; use before '+day(l.expires_at)}).join(' &nbsp;|&nbsp; '):'No points to use yet')+'</p>'+
       '<div class="pb-act"><button type="button" class="pb-a" id="pb-wd"><i>'+ico('<path d="M12 5v10M7.5 10.5L12 15l4.5-4.5M5 19h14"/>')+'</i><span>Withdraw</span></button>'+
       '<a class="pb-a" href="checkout.html"><i>'+ico('<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>')+'</i><span>Use points</span></a>'+
-      (S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i>'+ico('<path d="M7 17L17 7M9 7h8v8"/>')+'</i><span>Share</span></button>':'')+'</div></div>'+
+      (S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i>'+ico('<path d="M7 17L17 7M9 7h8v8"/>')+'</i><span>Share</span></button>':'')+'</div>'+
+      '<p class="pb-err" id="pb-err" role="alert" aria-live="polite">Not eligible yet</p></div>'+
       '<div class="pb-pane pb-hp" id="pb-hpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-back" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>History</b><small>Points you earned and used</small></div></div>'+histList()+'</div></div>';
     var L=S.limit,lv='';
     if(S.blocked){
@@ -78,13 +79,12 @@
       '<li>A code lasts <b>24 hours</b>, counted from the moment you activate it. When the time is over you can generate a new code, and it follows the same rules.</li>'+
       '<li>Each point you earn can be used for <b>'+(S.life_days||7)+' days</b>. After that it expires, so please use your points before then.</li>'+
       '<li>Points are added only after the new member presses <b>Approve Reference</b>. Everything is counted and stored securely on our server, and nobody can change it by hand.</li></ul></section>';
-    var lots=S.lots.length?'<section class="card"><h2>Your usable points</h2><ul class="pt-list">'+S.lots.map(function(l){return '<li><span>'+l.left_pts+' point'+(l.left_pts>1?'s':'')+'</span><em>use before '+day(l.expires_at)+'</em></li>'}).join('')+'</ul></section>':'';
     var K=function(n){return window.SKM?SKM.fmt(n):n},way2='<section class="card pt-way soon"><h2><span>2</span> Another way to earn</h2><p>Every paid order gives you points: <b>'+S.per_k+' points for each '+K(1000)+' you spend</b> (under '+K(1000)+' = '+S.per_k+' points, '+K(2000)+' = '+(S.per_k*2)+', '+K(3000)+' = '+(S.per_k*3)+', and so on). The points arrive after we confirm your payment. Higher levels, reached with more orders, keep your points alive for longer.</p></section>';
-    shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2+lots);
+    shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2);
     var bal=document.getElementById('pt-bal');
-    function flip(on){bal.classList.toggle('show-hist',on);document.getElementById('pb-hpane').setAttribute('aria-hidden',on?'false':'true');(document.getElementById(on?'pb-back':'pb-hist')||{focus:function(){}}).focus()}
+    function flip(on){bal.classList.toggle('show-hist',on);document.getElementById('pb-hpane').setAttribute('aria-hidden',on?'false':'true');(document.getElementById(on?'pb-back':'pb-hist')||{focus:function(){}}).focus({preventScroll:true});bal.scrollLeft=0}
     document.getElementById('pb-hist').onclick=function(){flip(true)};document.getElementById('pb-back').onclick=function(){flip(false)};
-    var wd=document.getElementById('pb-wd'),er=document.getElementById('pb-err'),erT;wd.onclick=function(){er.hidden=false;clearTimeout(erT);erT=setTimeout(function(){er.hidden=true},3500)};
+    var wd=document.getElementById('pb-wd'),er=document.getElementById('pb-err'),erT;wd.onclick=function(){er.classList.add('on');clearTimeout(erT);erT=setTimeout(function(){er.classList.remove('on')},3500)};
     var sh=document.getElementById('pb-share'),lk=document.getElementById('pt-link');if(sh&&lk)sh.onclick=function(){lk.scrollIntoView({behavior:'smooth',block:'center'});lk.click()};
     var cp=document.getElementById('pt-link');
     if(cp){document.getElementById('pt-link').onclick=function(){var b=document.getElementById('pt-link');copy(new URL('login.html?ref='+encodeURIComponent(c.code),location.href).href,b,'Copy link')};
