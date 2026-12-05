@@ -177,3 +177,5 @@
 #acct .ac-grid .card.ac-wide{position:relative;z-index:2}
 
 /* notification sub headings: Website > Important | Announces */
+
+.ac-chk{display:flex;gap:.5rem;align-items:flex-start;font:600 .88rem/1.4 var(--f-body)}.ac-chk input{margin-top:.2rem}.ac-bad{color:#c0263d}#ac-dl input[type=text]{flex:1;min-width:0}

@@ -941,6 +941,7 @@
       '<div class="ac-row"><button class="btn btn-solid btn-sm" type="submit">Set password</button></div></form>')+'</section>'+
     '<section class="card"><h2>Your data</h2><p class="ac-note">Download everything stored about you, or delete your account for good.</p>'+
       '<div class="ac-row"><button class="btn btn-ghost btn-sm" type="button" id="a-dl">Download my data</button><button class="btn btn-ghost btn-sm ac-danger" type="button" id="a-del">Delete account</button></div>'+
+      '<div class="ac-del" id="ac-dl" hidden></div>'+
       '<div class="ac-del" id="ac-del" hidden><p class="ac-note">This cannot be undone. Type <b>DELETE</b> to confirm.</p><div class="ac-row"><input id="d-in" type="text" autocomplete="off" aria-label="Type DELETE"><button class="btn btn-solid btn-sm ac-danger" type="button" id="d-go" disabled>Delete forever</button></div></div></section>'+
     '</div>';
     function msg(t,bad){var m=$('#ac-msg');m.textContent=t;m.className='ac-msg'+(bad?' bad':'');m.hidden=false}
@@ -1027,8 +1028,37 @@
     $('#a-out').addEventListener('click',function(){signOut(false)});
     $('#a-all').addEventListener('click',function(){signOut(true)});
     $('#a-dl').addEventListener('click',function(){
-      var d={account:{id:u.id,email:u.email,provider:u.provider,created:u.created,last_sign_in:u.last},profile:{username:u.username,phone:u.phone,role:u.role,display_name:u.name,bio:u.bio,website:u.website,location:u.location},preferences:p};
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='my-data.json';document.body.appendChild(a);a.click();a.remove()});
+      var box=$('#ac-dl');box.hidden=false;
+      box.innerHTML='<p class="ac-note">Sending a 6-digit code to <b>'+esc(u.email)+'</b>…</p>';
+      function note(t){box.innerHTML='<p class="ac-note">'+esc(t)+'</p>'}
+      function save(extra){
+        var d={account:{id:u.id,email:u.email,provider:u.provider,created:u.created,last_sign_in:u.last},profile:{username:u.username,phone:u.phone,role:u.role,display_name:u.name,bio:u.bio,website:u.website,location:u.location},preferences:p};
+        if(extra)d.admin_code=extra;
+        var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='my-data.json';document.body.appendChild(a);a.click();a.remove();
+        note(extra?'Downloaded. Your new admin code is inside the file. Your old code no longer works.':'Downloaded.');
+      }
+      function owner(tok){
+        box.innerHTML='<p class="ac-note">Verified. You are the site owner.</p><label class="ac-chk"><input type="checkbox" id="dl-new"> Also put a NEW admin code in the file (my old code stops working)</label><div class="ac-row"><button class="btn btn-solid btn-sm" type="button" id="dl-ok">Download</button></div>';
+        $('#dl-ok').addEventListener('click',function(){
+          if(!$('#dl-new').checked)return save();
+          api('/rest/v1/rpc/admin_owner_code_recover',{method:'POST',token:tok,body:{}}).then(save,function(er){note(er.message||'The code could not be made.')})});
+      }
+      function ask(){
+        box.innerHTML='<p class="ac-note">We sent a 6-digit code to <b>'+esc(u.email)+'</b>. Enter it to download your data.</p><div class="ac-row"><input id="dl-c" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" aria-label="Code from your email"><button class="btn btn-solid btn-sm" type="button" id="dl-go">Verify</button></div><p class="ac-note ac-bad" id="dl-e" hidden></p>';
+        $('#dl-c').focus();
+        function go(){
+          var c=$('#dl-c').value.replace(/\D/g,''),er=$('#dl-e');er.hidden=true;
+          if(c.length<6){er.textContent='Enter the code from your email.';er.hidden=false;return}
+          $('#dl-go').disabled=true;
+          api('/auth/v1/verify',{method:'POST',body:{type:'email',email:u.email,token:c}}).then(function(j){
+            if(!j||!j.access_token)throw new Error('That code is not correct.');
+            return api('/rest/v1/rpc/is_owner',{method:'POST',token:j.access_token,body:{}}).then(function(o){return o===true},function(){return false}).then(function(o){if(o)owner(j.access_token);else save()});
+          }).catch(function(e){$('#dl-go').disabled=false;er.textContent=/expired|invalid|incorrect/i.test(e.message||'')?'That code is not correct or has expired.':(e.message||'That code is not correct.');er.hidden=false});
+        }
+        $('#dl-go').addEventListener('click',go);$('#dl-c').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
+      }
+      api('/auth/v1/otp',{method:'POST',body:{email:u.email,create_user:false}}).then(ask,function(er){note(er.message||'The code could not be sent. Try again in a minute.')});
+    });
     $('#a-del').addEventListener('click',function(){var b=$('#ac-del');b.hidden=!b.hidden;if(!b.hidden)$('#d-in').focus()});
     $('#d-in').addEventListener('input',function(){$('#d-go').disabled=this.value.trim()!=='DELETE'});
     $('#d-go').addEventListener('click',function(){
