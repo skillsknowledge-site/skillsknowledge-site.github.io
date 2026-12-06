@@ -5,7 +5,7 @@ window.SK_DEFAULTS={
   {key:'video',icon:'video',title:'Video editing',text:'Cuts, pacing, captions and colour for reels, ads and long videos.',link:'video.html',label:'Take a Look'},
   {key:'graphics',icon:'palette',title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable files.',link:'graphics.html',label:'Take a Look'},
   {key:'coding',icon:'code',title:'Coding',text:'Fast, tidy sites and web apps in HTML, CSS, JavaScript and React.',link:'code.html',label:'Take a Look'},
-  {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives built around one clear message.',link:'#contact',label:'Take a Look'},
+  {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives built around one clear message.',link:'ads.html',label:'Take a Look'},
   {key:'idle',icon:'dot',title:'.',text:'.',link:'#services',label:'.',placeholder:true}
 ],
 'home:skills-grid':[

@@ -1,0 +1,17 @@
+/* Ads and promotion page. Shares style.css, graphics.css and theme2.css. */
+.t-studio.ads{--bd0:rgba(255,120,80,.3);--bd1:#ff7a45;--bd2:#ffb347;--bd3:#fff0e0}
+.adm{width:min(78%,260px);height:auto;overflow:visible}
+.adm .hn path{fill:rgb(var(--card-rgb));stroke:rgb(var(--hi));stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.adm .hn path:first-child{fill:rgba(var(--acc),.18)}
+.adm .wv path{fill:none;stroke:rgb(var(--acc));stroke-width:6;stroke-linecap:round}
+.adm .r{fill:none;stroke:rgba(var(--acc),.5);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  .adm .hn{transform-box:fill-box;transform-origin:left center;animation:admh 2.4s ease-in-out infinite}
+  .adm .r{animation:admr 3s ease-out infinite}.adm .r2{animation-delay:1s}.adm .r3{animation-delay:2s}
+  .adm .wv path{animation:admw 1.8s ease-out infinite}.adm .wv path:last-child{animation-delay:.3s}
+}
+@keyframes admh{50%{transform:rotate(-4deg) scale(1.04)}}
+@keyframes admr{0%{transform:scale(.8);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+@keyframes admw{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.t-studio.ads .stat b{background:none;color:rgb(var(--hi));-webkit-text-fill-color:rgb(var(--hi))}
+.t-studio.ads .stat span{color:var(--muted)}
