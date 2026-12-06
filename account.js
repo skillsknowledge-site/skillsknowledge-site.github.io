@@ -567,7 +567,7 @@
       go_.disabled=true;go_.textContent='Saving…';
       changeUsername(okName).then(function(x){
         if(optional){shut()}else{fade(d)}
-        if(onSaved)onSaved(x);else{header(x);if($('#acct'))page(x)}
+        if(onSaved)onSaved(x);else{var y1=window.scrollY;header(x);if($('#acct')){page(x);window.scrollTo(0,y1)}}
       },function(er){go_.disabled=false;go_.textContent='Set username';allSt.textContent=er.message;allSt.className='un-all-st bad'});
     });
     if(!lockDate)evaluate();
@@ -946,7 +946,7 @@
     '</div>';
     function msg(t,bad){var m=$('#ac-msg');m.textContent=t;m.className='ac-msg'+(bad?' bad':'');m.hidden=false}
     if(msgText)msg(msgText);
-    function done(x,t){header(x);page(x);var m=$('#ac-msg');m.textContent=t;m.className='ac-msg';m.hidden=false;window.scrollTo(0,0)}
+    function done(x,t){var y=window.scrollY;header(x);page(x);var m=$('#ac-msg');m.textContent=t;m.className='ac-msg';m.hidden=false;window.scrollTo(0,y)}
 
     /* fixed-max-height scrollable Bio: stays normal single-input height for short text, caps at 98px with scrollbar */
     var bioEl=$('#p-bio');

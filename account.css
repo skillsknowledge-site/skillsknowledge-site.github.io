@@ -21,7 +21,7 @@
 .ac-sw input:focus-visible+i{outline:2px solid rgb(79,110,247);outline-offset:2px}
 .ac-sw b{display:block;font-size:.94rem;font-weight:800;color:var(--fg)}.ac-sw small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;margin-top:.1rem}
 .ac-dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin:0;font-size:.92rem;font-weight:600}.ac-dl dt{color:var(--muted)}.ac-dl dd{margin:0;font-weight:700}
-.ac-msg{margin:0 0 1rem;padding:.6rem .9rem;border-radius:14px;background:rgba(var(--tint),.1);font-size:.9rem}.ac-msg.bad{color:#b9202e}
+.ac-msg{position:sticky;top:64px;z-index:5;margin:0 0 1rem;padding:.6rem .9rem;border-radius:14px;background:rgba(var(--tint),.1);font-size:.9rem}.ac-msg.bad{color:#b9202e}
 @media (max-width:720px){.ac-grid{grid-template-columns:minmax(0,1fr)}}
 .ac-grid form{display:grid;gap:.68rem}
 .ac-grid label.btn{display:inline-flex;font:700 .84rem var(--f-body);color:inherit}
