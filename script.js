@@ -140,19 +140,13 @@ document.querySelectorAll('[data-count]').forEach(function(el){cio.observe(el)})
 /* ---------- menu ---------- */
 var nav=document.getElementById('nav'),burger=document.getElementById('burger');
 if(nav&&burger){
-if(nav&&burger){
-if(nav&&burger){
-if(nav&&burger){
-burger.addEventListener('click',function(){
-  var open=nav.classList.toggle('open');
-  burger.setAttribute('aria-expanded',open?'true':'false');
-});
-nav.addEventListener('click',function(e){
-  if(e.target.closest('a')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}
-});
-}
-}
-}
+  burger.addEventListener('click',function(){
+    var open=nav.classList.toggle('open');
+    burger.setAttribute('aria-expanded',open?'true':'false');
+  });
+  nav.addEventListener('click',function(e){
+    if(e.target.closest('a')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}
+  });
 }
 
 var PAIRS={green:[[5,250,107]],purplePink:[[150,90,255]],pink:[[255,80,170]]};
@@ -296,10 +290,17 @@ var PAIRS={green:[[5,250,107]],purplePink:[[150,90,255]],pink:[[255,80,170]]};
     box.querySelector('.fx-generic b').textContent=h?h.textContent:'';
     set('generic');
   }
-  list.addEventListener('pointerover',over);
+  /* mouse: hover swaps the card. touch: a tap picks the skill and it stays picked */
+  function mark(c){[].forEach.call(list.querySelectorAll('.svc.on'),function(x){if(x!==c)x.classList.remove('on')});if(c)c.classList.add('on')}
+  list.addEventListener('pointerover',function(e){if(e.pointerType==='touch')return;over(e)});
   list.addEventListener('focusin',over);
-  list.addEventListener('pointerleave',function(){set('idle')});
+  list.addEventListener('pointerleave',function(e){if(e.pointerType==='touch')return;set('idle')});
   list.addEventListener('focusout',function(){set('idle')});
+  list.addEventListener('click',function(e){
+    var c=e.target.closest('.svc');if(!c||e.target.closest('a'))return;
+    if(c.classList.contains('on')){c.classList.remove('on');set('idle');return}
+    mark(c);over(e);
+  });
 })();
 
 /* ---------- copy email ---------- */

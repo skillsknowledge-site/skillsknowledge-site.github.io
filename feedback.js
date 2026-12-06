@@ -4,7 +4,7 @@
   var $=function(s,r){return (r||document).querySelector(s)};
   var bC=$('#fbx-comment'),bX=$('#fbx-complaint');if(!bC||!bX)return;
   var FONTS=['Inter','Roboto','Open Sans','Lato','Montserrat','Poppins','Playfair Display','Merriweather','Lora','Source Code Pro'];
-  var mode='comment',rating=0,font='',loaded=false,saved=null,dlg;
+  var HOME=!!document.querySelector('link[href^="home.css"]'),mode='comment',rating=0,font='',loaded=false,saved=null,dlg;
   var LIM={comment:200,complaint:1000},MAXB=10*1024*1024,MAXN=5,files=[];
   function size(n){return n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
   function safe(n){return String(n).replace(/[^A-Za-z0-9._-]+/g,'_').slice(-100)||'file'}
@@ -14,7 +14,7 @@
   function loadFonts(){if(loaded)return;loaded=true;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS.map(function(f){return 'family='+f.replace(/ /g,'+')}).join('&')+'&display=swap';document.head.appendChild(l)}
   function build(){
     var d=document.createElement('dialog');d.className='fbx';d.setAttribute('aria-labelledby','fbx-t');
-    d.innerHTML='<form novalidate><div class="fbx-head"><div><h2 id="fbx-t">New comment</h2><p class="fbx-sub" id="fbx-sub">You can also use this to send feedback.</p></div><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
+    d.innerHTML=(HOME?'<span class="fbx-orb" aria-hidden="true"></span>':'')+'<form novalidate><div class="fbx-head"><div><h2 id="fbx-t">New comment</h2><p class="fbx-sub" id="fbx-sub">You can also use this to send feedback.</p></div><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
       '<div class="fbx-body" data-form>'+
       '<label class="fbx-f"><span>Your email</span><input id="fbx-email" type="email" autocomplete="email" placeholder="you@example.com"></label>'+
       '<div class="fbx-f" data-rate><span>Rating <i>(required)</i></span><div class="fbx-stars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" role="radio" aria-checked="false" aria-label="'+n+' star'+(n>1?'s':'')+'" data-s="'+n+'"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>'}).join('')+'</div></div>'+
@@ -53,7 +53,11 @@
     fl.addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){files.splice(+b.dataset.rm,1);drawFiles();msg.textContent=''}});
     d._draw=drawFiles;
     d._paint=paint;d._upd=upd;d._ed=ed;
-    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-close]'))d.close()});
+    function shut(){if(!HOME||!d.open||matchMedia('(prefers-reduced-motion:reduce)').matches){d.close();return}
+      if(d.classList.contains('fbx-out'))return;d.classList.add('fbx-out');setTimeout(function(){d.classList.remove('fbx-out');d.close()},260)}
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-close]'))shut()});
+    d.addEventListener('cancel',function(e){if(HOME){e.preventDefault();shut()}});
+    d.addEventListener('animationend',function(e){if(e.target===d)d.classList.remove('fbx-in')});
     $('form',d).addEventListener('submit',function(e){e.preventDefault();
       var em=$('#fbx-email',d).value.trim(),text=ed.innerText.replace(/\u00a0/g,' ').replace(/\n$/,'').trim();msg.className='fbx-msg err';
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){msg.textContent='Please enter a valid email address.';return}
@@ -84,7 +88,9 @@
     var ed=dlg._ed;ed.innerHTML='';ed.style.fontFamily='';font='';$('.fbx-font',dlg).value='';
     dlg._paint();dlg._upd();
     var em=$('#fbx-email',dlg);if(!em.value){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');if(u&&u.email)em.value=u.email}catch(e){}}
-    dlg.showModal();em.value?ed.focus():em.focus();
+    if(HOME){var o=$('.fbx-orb',dlg);o.innerHTML=m==='comment'?'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>';
+      dlg.classList.remove('fbx-in','fbx-out');void dlg.offsetWidth;dlg.classList.add('fbx-in')}
+    dlg.showModal();if(!HOME)(em.value?ed:em).focus();else setTimeout(function(){(em.value?ed:em).focus({preventScroll:true})},700);
   }
   bC.addEventListener('click',function(){open('comment')});bX.addEventListener('click',function(){open('complaint')});
   if(location.hash==='#complaint'){history.replaceState(null,'',location.pathname+location.search);setTimeout(function(){open('complaint')},400)}
