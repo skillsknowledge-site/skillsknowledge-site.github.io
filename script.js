@@ -31,7 +31,7 @@ class Card{
   render(){var t=document.createElement('template');t.innerHTML=this.html().trim();return t.content.firstElementChild}
 }
 class ServiceCard extends Card{
-  html(){var d=this.d;return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p></div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
+  html(){var d=this.d;if(/^ads\b|ads and promo/i.test((d.key||'')+' '+(d.title||''))&&(!d.link||/^#/.test(d.link)))d=Object.assign({},d,{link:'ads.html'});return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p></div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
 }
 class SkillCard extends Card{
   html(){var d=this.d;return '<article class="card spot rise sk'+(d.learning?' learning':'')+'"><h3>'+d.title+'</h3><p class="note">'+d.note+'</p>'+chips(d.items)+'</article>'}
