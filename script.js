@@ -119,7 +119,7 @@ function drawWave(ctx,w,h,t){
 }
 var cvOrb=document.getElementById('cv-orb'),cvWave=document.getElementById('cv-wave');
 if(cvOrb)new Scene(cvOrb,dotsA);
-window.SK_ORB=function(c){return new Scene(c,dotsA)};
+window.SK_ORB=function(c,col){return new Scene(c,col?function(ctx,w,h,t){var o=THEME.acc,hi=THEME.hi;THEME.acc=col.acc;THEME.hi=col.hi;try{dotsA(ctx,w,h,t)}finally{THEME.acc=o;THEME.hi=hi}}:dotsA)};
 (function(){var st=document.getElementById('stats');if(!st)return;if(!('IntersectionObserver' in window)){st.classList.add('st-on');return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){st.classList.add('st-on');o.disconnect()}},{threshold:.3});o.observe(st)})();
 if(cvWave)new Scene(cvWave,drawWave);
 

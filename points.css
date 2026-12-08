@@ -60,4 +60,7 @@
 .pt-pct{grid-column:2;grid-row:1;font:800 .9rem var(--f-body);font-style:normal;color:#16a06a}
 .pt-prog>b{grid-column:1;grid-row:2}
 
-.pb-orb{display:block;width:96px;height:96px;margin:.1rem auto .15rem}
+/* the turning dots sit big in the middle of the card, behind the text; they add no height */
+.pt-bal .pb-orb{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;opacity:.6;pointer-events:none;z-index:0}
+.pt-bal .pb-pane{position:relative;z-index:1}
+.pt-bal .pb-hp{background:linear-gradient(160deg,#0c1424,#0a111c);z-index:2}
