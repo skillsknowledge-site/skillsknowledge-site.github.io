@@ -61,6 +61,6 @@
 .pt-prog>b{grid-column:1;grid-row:2}
 
 /* the turning dots sit big in the middle of the card, behind the text; they add no height */
-.pt-bal .pb-orb{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;opacity:.6;pointer-events:none;z-index:0}
-.pt-bal .pb-pane{position:relative;z-index:1}
+.pt-bal .pb-orb{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;opacity:.6;pointer-events:none;z-index:0}
+.pt-bal .pb-main{position:relative;z-index:1}
 .pt-bal .pb-hp{background:linear-gradient(160deg,#0c1424,#0a111c);z-index:2}
