@@ -50,3 +50,14 @@ dialog.st-dlg::backdrop{background:rgba(20,28,56,.55)}
 .sd-shots{display:flex;gap:.7rem;overflow-x:auto;padding:1.1rem 1.6rem 1.6rem;scrollbar-width:none}.sd-shots::-webkit-scrollbar{display:none}
 .sd-shots img{height:300px;width:auto;border-radius:20px;border:1px solid var(--line);flex:none}
 @media (max-width:520px){.st-card{padding:.85rem}.st-ic{width:58px;height:58px;border-radius:17px}.sd-top{flex-direction:column;align-items:flex-start}}
+
+.sd-dl{text-decoration:none}
+.sd-prog{height:4px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden}
+.sd-prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1fb6ff,#7a5cf5,#ff4fa3);transition:width .2s ease}
+.sd-pt{margin:.35rem 0 0;text-align:center;color:var(--muted);font:700 .9rem var(--f-body)}
+.sd-ok{margin:0;text-align:center;color:#17855a;font:700 .9rem var(--f-body)}.sd-err{margin:0;text-align:center;color:#c62f3b;font:700 .9rem var(--f-body)}
+.sd-info{padding:1.2rem 1.6rem 0}.sd-info h3{margin:0 0 .6rem;font:800 1.05rem var(--f-display)}
+.sd-info dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 1.4rem;margin:0}
+.sd-info dl div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.sd-info dt{color:var(--muted);font:600 .86rem var(--f-body)}.sd-info dd{margin:0;font:700 .86rem var(--f-body);text-align:right}
+.sd-info ol{margin:0;padding-left:1.2rem;display:grid;gap:.35rem;color:var(--muted);font:500 .9rem/1.5 var(--f-body)}
