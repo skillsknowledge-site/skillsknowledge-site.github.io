@@ -6,7 +6,7 @@ window.SK_DEFAULTS={
   {key:'graphics',icon:'palette',title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable files.',link:'graphics.html',label:'Take a Look'},
   {key:'coding',icon:'code',title:'Coding',text:'Fast, tidy sites and web apps in HTML, CSS, JavaScript and React.',link:'code.html',label:'Take a Look'},
   {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives built around one clear message.',link:'ads.html',label:'Take a Look'},
-  {key:'idle',icon:'dot',title:'.',text:'.',link:'#services',label:'.',placeholder:true}
+  {key:'soon',icon:'dot',title:'Coming Soon',text:'A new skill is on its way.',link:'#services',label:'Soon',placeholder:true}
 ],
 'home:skills-grid':[
   {title:'Interface',note:'Daily',items:['HTML','CSS','JavaScript','TypeScript','React','Tailwind']},

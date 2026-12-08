@@ -1,0 +1,45 @@
+/* Graphics page: the same text sizes, spacing, header and footer as the rest of the site.
+   Colours and animations of this page (pink and purple) are not touched. Loaded after graphics.css. */
+html{font-size:14px}
+body{font-weight:400}
+h1,h2,h3{font-weight:700}
+h1{font-size:clamp(1.8rem,min(4.3vw,7vh),3rem);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+h2{font-size:clamp(1.4rem,3.1vw,2.05rem);line-height:1.15;font-weight:700}
+h3{font-weight:650}
+.lead{font-size:clamp(.92rem,1.3vw,1rem)}
+.eyebrow{font-weight:600}
+.stat b{font-size:clamp(1.75rem,3.3vw,2.35rem);font-weight:700}
+.top nav a{font-weight:500;font-size:.82rem;padding:.38rem .85rem}
+.top .wrap.bar{min-height:52px}
+.wrap{max-width:min(96vw,1280px);padding-left:max(clamp(12px,2vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,2vw,26px),env(safe-area-inset-right,0px))}
+@media (min-width:1500px){.wrap{max-width:min(94vw,1500px)}}
+section{padding-block:clamp(34px,5.8vw,70px)}
+.sec-head{margin-bottom:clamp(18px,3.3vw,32px);gap:.6rem}
+.tile{padding:.95rem 1.1rem}
+.btn{padding:.8rem 1.5rem;font-size:.95rem;font-weight:600}
+.btn-sm{padding:.62rem 1.2rem;font-size:.86rem}
+.btn-shine,.btn-magic{padding:.82rem 1.5rem;font-size:.95rem}
+.burger{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(var(--acc),.5);background:rgba(var(--acc),.12);color:rgb(var(--hi));place-items:center;font-size:0;line-height:0;cursor:pointer}
+.burger svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (max-width:860px){
+  .burger{display:grid}
+  .top .bar:has(>nav){display:flex;gap:.5rem;align-items:center}
+  .top .bar:has(>nav)>.brand{margin-right:auto}
+  .top .bar:has(>nav)>.btn,.top .bar:has(>nav)>.acct,.top .bar:has(>nav)>.ntf{display:inline-flex;grid-column:auto;grid-row:auto;margin:0}
+  .top .bar>.btn{display:inline-flex!important;align-self:center}
+  .top .bar:has(>nav)>.burger{grid-column:auto;grid-row:auto}
+  .top .bar{position:static}
+  .top .bar:has(>nav)>nav{justify-self:auto}
+  .top nav{display:block!important;position:absolute;margin:0;width:auto;left:12px;right:12px;top:calc(100% + 6px);border-radius:18px;padding:.4rem;background:rgb(var(--card-rgb));border:1px solid rgba(var(--hi),.18);box-shadow:0 14px 36px rgba(0,0,0,.35);
+    transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .22s}
+  .top nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+  .top nav ul{gap:0;display:grid}
+  .top nav a{padding:.7rem .9rem;border-radius:12px;font-size:.92rem;display:block}
+}
+@media (max-width:520px){
+  section{padding-block:34px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .cta-row .btn{flex:1 1 auto;min-width:0}
+  .tile{padding:.8rem .95rem}
+  .sec-head{margin-bottom:18px}
+}

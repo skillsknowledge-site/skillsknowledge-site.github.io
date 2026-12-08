@@ -31,7 +31,7 @@ class Card{
   render(){var t=document.createElement('template');t.innerHTML=this.html().trim();return t.content.firstElementChild}
 }
 class ServiceCard extends Card{
-  html(){var d=this.d;if(/^ads\b|ads and promo/i.test((d.key||'')+' '+(d.title||''))&&(!d.link||/^#/.test(d.link)))d=Object.assign({},d,{link:'ads.html'});return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p></div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
+  html(){var d=this.d;if(d.placeholder||/^\s*\.?\s*$/.test(d.title||'')){return '<article class="card rise svc soon" data-key="soon"><span class="ico">'+svg('dot')+'</span><div><h3>Coming Soon</h3><p>A new skill is on its way.</p></div><a class="btn btn-ghost btn-sm" href="#services" tabindex="-1" aria-disabled="true">Soon</a></article>'}if(/^ads\b|ads and promo/i.test((d.key||'')+' '+(d.title||''))&&(!d.link||/^#/.test(d.link)))d=Object.assign({},d,{link:'ads.html'});return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p></div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
 }
 class SkillCard extends Card{
   html(){var d=this.d;return '<article class="card spot rise sk'+(d.learning?' learning':'')+'"><h3>'+d.title+'</h3><p class="note">'+d.note+'</p>'+chips(d.items)+'</article>'}
@@ -147,6 +147,10 @@ if(nav&&burger){
   nav.addEventListener('click',function(e){
     if(e.target.closest('a')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}
   });
+  document.addEventListener('click',function(e){
+    if(nav.classList.contains('open')&&!nav.contains(e.target)&&!burger.contains(e.target)){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}});
 }
 
 var PAIRS={green:[[5,250,107]],purplePink:[[150,90,255]],pink:[[255,80,170]]};
@@ -276,7 +280,7 @@ var PAIRS={green:[[5,250,107]],purplePink:[[150,90,255]],pink:[[255,80,170]]};
 /* ---------- services: hovering a skill swaps the big card ---------- */
 (function(){
   var list=document.getElementById('svc-list'),box=document.getElementById('feature');if(!list||!box)return;
-  var KNOWN={idle:1,video:1,graphics:1,coding:1,ads:1};
+  var KNOWN={idle:1,soon:1,video:1,graphics:1,coding:1,ads:1};
   function set(k){if(box.dataset.on!==k)box.dataset.on=k}
   /* skills added in the admin have no drawing of their own, so they use a generic panel with their own title and text */
   function over(e){
