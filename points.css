@@ -59,3 +59,5 @@
 .pt-bar{grid-column:1;grid-row:1;height:12px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden}.pt-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#16a06a,#34d3a1);transition:width .6s cubic-bezier(.22,1,.36,1)}
 .pt-pct{grid-column:2;grid-row:1;font:800 .9rem var(--f-body);font-style:normal;color:#16a06a}
 .pt-prog>b{grid-column:1;grid-row:2}
+
+.pb-orb{display:block;width:96px;height:96px;margin:.1rem auto .15rem}

@@ -20,18 +20,15 @@ body::before{background:var(--pg)}
 .bgfx{position:absolute;inset:0;height:100%;z-index:-1;overflow:hidden}
 .bgfx i{inset:0!important;animation:none!important;filter:blur(28px);opacity:var(--blob-o)}
 .bgfx .a{background:
-  radial-gradient(360px 320px at 94% 2%,rgba(255,79,163,0.34),transparent 70%),
-  radial-gradient(400px 340px at 66% 7%,rgba(155,92,255,0.30),transparent 70%),
-  radial-gradient(340px 300px at 4% 15%,rgba(31,182,255,0.32),transparent 70%),
-  radial-gradient(320px 280px at 96% 30%,rgba(47,224,138,0.32),transparent 70%),
-  radial-gradient(300px 260px at 8% 40%,rgba(255,230,46,0.40),transparent 70%),
-  radial-gradient(340px 300px at 80% 52%,rgba(255,75,75,0.24),transparent 70%)!important}
+  radial-gradient(420px 360px at 34% 170%,rgba(255,79,163,0.30),transparent 70%),
+  radial-gradient(460px 380px at 62% 150%,rgba(155,92,255,0.28),transparent 70%),
+  radial-gradient(400px 340px at 48% 330%,rgba(31,182,255,0.30),transparent 70%),
+  radial-gradient(380px 330px at 72% 380%,rgba(47,224,138,0.26),transparent 70%),
+  radial-gradient(360px 320px at 27% 400%,rgba(255,230,46,0.38),transparent 70%),
+  radial-gradient(380px 340px at 56% 520%,rgba(255,75,75,0.20),transparent 70%)!important}
 .bgfx .b{background:
-  radial-gradient(340px 300px at 3% 62%,rgba(255,79,163,0.30),transparent 70%),
-  radial-gradient(360px 300px at 92% 72%,rgba(255,230,46,0.38),transparent 70%),
-  radial-gradient(360px 320px at 8% 86%,rgba(31,182,255,0.32),transparent 70%),
-  radial-gradient(340px 300px at 88% 97%,rgba(47,224,138,0.30),transparent 70%),
-  radial-gradient(320px 280px at 45% 99%,rgba(155,92,255,0.28),transparent 70%)!important}
+  radial-gradient(380px 340px at 40% 760%,rgba(255,230,46,0.30),transparent 70%),
+  radial-gradient(400px 340px at 60% 900%,rgba(255,79,163,0.24),transparent 70%)!important}
 .snow{opacity:.5}
 
 /* ---------- type: smaller and lighter ---------- */
@@ -45,8 +42,8 @@ h3{font-weight:650}
 .top nav a{font-weight:500;font-size:.82rem;padding:.38rem .85rem}
 
 /* ---------- layout: smaller outer margin, same sizes ---------- */
-.wrap{max-width:min(96vw,1280px);padding-left:max(clamp(12px,2vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,2vw,26px),env(safe-area-inset-right,0px))}
-@media (min-width:1500px){.wrap{max-width:min(94vw,1500px)}}
+
+.wrap{padding-left:max(clamp(12px,2vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,2vw,26px),env(safe-area-inset-right,0px))}
 section{padding-block:clamp(34px,5.8vw,70px)}
 .sec-head{margin-bottom:clamp(18px,3.3vw,32px);gap:.6rem}
 .tile{padding:.95rem 1.1rem}
@@ -56,11 +53,14 @@ section{padding-block:clamp(34px,5.8vw,70px)}
 .btn{padding:.8rem 1.5rem;font-size:.95rem;font-weight:600}
 .btn-sm{padding:.62rem 1.2rem;font-size:.86rem}
 .btn-shine,.btn-magic{padding:.82rem 1.5rem;font-size:.95rem}
-.btn-solid,.btn-rainbow{background:var(--btn);color:#fff;border-color:transparent;transition:background-color .2s,filter .2s,transform .2s,box-shadow .2s}
-.btn-solid,.btn-rainbow,.btn-shine.btn-solid{background:linear-gradient(115deg,#2f6bff 0%,#5b8dff 40%,#7a5cf5 70%,#c04cf0 100%);background-size:260% 100%;background-position:0 0;transition:background-position .45s ease,box-shadow .25s,transform .2s;filter:none}
-.btn-solid:hover,.btn-rainbow:hover,.btn-shine.btn-solid:hover,.btn-shine.btn-solid:focus-visible{background-position:100% 0;filter:none;box-shadow:0 8px 22px rgba(122,92,245,.35)}
+.btn-solid{background:var(--btn);color:#fff;border-color:transparent;transition:background-color .2s,filter .2s,transform .2s,box-shadow .2s}
+.btn-solid,.btn-shine.btn-solid{background:linear-gradient(115deg,#2f6bff 0%,#5b8dff 40%,#7a5cf5 70%,#c04cf0 100%);background-size:260% 100%;background-position:0 0;transition:background-position .45s ease,box-shadow .25s,transform .2s;filter:none}
+.btn-solid:hover,.btn-shine.btn-solid:hover,.btn-shine.btn-solid:focus-visible{background-position:100% 0;filter:none;box-shadow:0 8px 22px rgba(122,92,245,.35)}
 
 .btn-shine::after{display:none}
+.btn-rainbow{display:inline-flex;align-items:center;gap:.4rem;color:#fff;border:0;background:linear-gradient(110deg,#1f6bff,#00c8ff,#7a5cf5,#ff3fa4,#1f6bff) 0 0/300% 100%;animation:gbflow 6s linear infinite;box-shadow:0 4px 16px rgba(47,107,255,.45),0 0 18px rgba(0,200,255,.35);filter:saturate(1.3) brightness(1.08);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.btn-rainbow .ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-rainbow:hover,.btn-rainbow:focus-visible{transform:translateY(-1px)}
 .btn-ghost{background:var(--ghost);border-color:var(--blue-bd);color:var(--blue-t)}
 .btn-ghost:hover{border-color:var(--btn);background:var(--blue-bg);color:var(--blue-t)}
 .sbar{background:rgba(47,107,255,.75)}
@@ -82,13 +82,14 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
    a very thin blue line moves round the edge and the top edge is bold ---------- */
 .feature,.tile.t-shape,.tile.t-studio{position:relative;overflow:hidden;isolation:isolate;
   background:var(--s-surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  border:1px solid rgba(47,107,255,.2);box-shadow:0 10px 30px rgba(47,107,255,.08)!important}
-.feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:4;pointer-events:none;
-  background:linear-gradient(90deg,transparent,#2f6bff 28%,#7aa5ff 50%,#2f6bff 72%,transparent) 0 0/200% 100%;animation:topflow 3.4s linear infinite}
-.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1px;pointer-events:none;opacity:1;
-  background:linear-gradient(115deg,transparent 38%,rgba(47,107,255,.85) 50%,transparent 62%) 0 0/300% 100%;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bsweep 4.2s linear infinite}
-@keyframes topflow{from{background-position:0 0}to{background-position:-200% 0}}
+  border:0!important;box-shadow:0 10px 30px rgba(47,107,255,.08)!important}
+/* very thin static outline */
+.feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:1px solid rgba(47,107,255,.2);pointer-events:none}
+/* one short thin line that runs round the edge (sample 1). It stops while the card is hovered. */
+.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:4px;border-radius:4px;pointer-events:none;transition:opacity .3s;
+  background:linear-gradient(90deg,transparent,#2f6bff 45%,#2f6bff);offset-path:inset(0 round var(--cr,28px));offset-rotate:auto;animation:bmove 7s linear infinite}
+.feature:hover::after,.tile.t-shape:hover::after,.tile.t-studio:hover::after{opacity:0;animation-play-state:paused}
+@keyframes bmove{from{offset-distance:0%}to{offset-distance:100%}}
 .feature .stage,.tile.t-shape .stage{background:none}
 .tile.t-shape .stat b,.tile.t-studio .stat b{color:var(--s-head);-webkit-text-fill-color:var(--s-head);background:none}
 .tile.t-shape .stat span,.tile.t-studio .stat span{color:var(--muted)}
@@ -97,6 +98,12 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
 .burger{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--blue-bd);background:var(--ghost);color:var(--blue-t);place-items:center;font-size:0;line-height:0;cursor:pointer;transition:background-color .2s,transform .2s}
 .burger:active{transform:scale(.92)}
 .burger svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (min-width:861px){
+  .top .bar{position:relative;display:flex;align-items:center;gap:.55rem}
+  .top .bar>.brand{margin-right:auto}
+  .top .bar>nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+  .top .bar>.ntf,.top .bar>.acct,.top .bar>.btn{margin:0;position:relative}
+}
 @media (max-width:860px){
   .burger{display:grid}
   .top .bar:has(>nav){display:flex;gap:.5rem;align-items:center}
@@ -222,3 +229,18 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 .fbx-it-a{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .fbx-lock{font:500 .78rem var(--f-body);color:var(--dim);margin-right:auto}
 .fbx-del.sure{background:#d6453d;border-color:#d6453d;color:#fff}
+
+/* ---------- three numbers (skills, years, grade): new style ---------- */
+.stats-grid{gap:clamp(12px,2.4vw,26px)}
+.stats-grid .num{position:relative;overflow:hidden;background:var(--s-surface);border:1px solid rgba(47,107,255,.14);border-radius:22px;padding:1.3rem .6rem 1.15rem;box-shadow:0 10px 26px rgba(47,107,255,.07);opacity:0;transform:translateY(26px) scale(.94)}
+.stats-grid .num::before{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#1fb6ff,#9b5cff,#ff4fa3);transform:scaleX(0);transform-origin:left}
+.stats-grid .num::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.stats.st-on .num{animation:numIn .8s cubic-bezier(.2,.9,.3,1.15) both,numBob 4.5s ease-in-out 1s infinite}
+.stats.st-on .num:nth-child(2){animation-delay:.15s,1.2s}.stats.st-on .num:nth-child(3){animation-delay:.3s,1.4s}
+.stats.st-on .num::before{animation:numBar .9s ease .5s forwards}
+.stats.st-on .num::after{animation:numShine 1.1s ease .6s 1 both}
+@keyframes numIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes numBob{50%{transform:translateY(-5px)}}
+@keyframes numBar{to{transform:scaleX(1)}}
+@keyframes numShine{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.stats-grid .num{opacity:1;transform:none;animation:none!important}.stats-grid .num::before{transform:none}}

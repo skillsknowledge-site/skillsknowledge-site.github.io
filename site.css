@@ -45,8 +45,8 @@ h3{font-weight:650}
 .top nav a{font-weight:500;font-size:.82rem;padding:.38rem .85rem}
 
 /* ---------- layout: smaller outer margin, same sizes ---------- */
-.wrap{max-width:min(96vw,1280px);padding-left:max(clamp(12px,2vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,2vw,26px),env(safe-area-inset-right,0px))}
-@media (min-width:1500px){.wrap{max-width:min(94vw,1500px)}}
+
+.wrap{padding-left:max(clamp(12px,2vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,2vw,26px),env(safe-area-inset-right,0px))}
 section{padding-block:clamp(34px,5.8vw,70px)}
 .sec-head{margin-bottom:clamp(18px,3.3vw,32px);gap:.6rem}
 .tile{padding:.95rem 1.1rem}
@@ -56,11 +56,14 @@ section{padding-block:clamp(34px,5.8vw,70px)}
 .btn{padding:.8rem 1.5rem;font-size:.95rem;font-weight:600}
 .btn-sm{padding:.62rem 1.2rem;font-size:.86rem}
 .btn-shine,.btn-magic{padding:.82rem 1.5rem;font-size:.95rem}
-.btn-solid,.btn-rainbow{background:var(--btn);color:#fff;border-color:transparent;transition:background-color .2s,filter .2s,transform .2s,box-shadow .2s}
-.btn-solid,.btn-rainbow,.btn-shine.btn-solid{background:linear-gradient(115deg,#2f6bff 0%,#5b8dff 40%,#7a5cf5 70%,#c04cf0 100%);background-size:260% 100%;background-position:0 0;transition:background-position .45s ease,box-shadow .25s,transform .2s;filter:none}
-.btn-solid:hover,.btn-rainbow:hover,.btn-shine.btn-solid:hover,.btn-shine.btn-solid:focus-visible{background-position:100% 0;filter:none;box-shadow:0 8px 22px rgba(122,92,245,.35)}
+.btn-solid{background:var(--btn);color:#fff;border-color:transparent;transition:background-color .2s,filter .2s,transform .2s,box-shadow .2s}
+.btn-solid,.btn-shine.btn-solid{background:linear-gradient(115deg,#2f6bff 0%,#5b8dff 40%,#7a5cf5 70%,#c04cf0 100%);background-size:260% 100%;background-position:0 0;transition:background-position .45s ease,box-shadow .25s,transform .2s;filter:none}
+.btn-solid:hover,.btn-shine.btn-solid:hover,.btn-shine.btn-solid:focus-visible{background-position:100% 0;filter:none;box-shadow:0 8px 22px rgba(122,92,245,.35)}
 
 .btn-shine::after{display:none}
+.btn-rainbow{display:inline-flex;align-items:center;gap:.4rem;color:#fff;border:0;background:linear-gradient(110deg,#1f6bff,#00c8ff,#7a5cf5,#ff3fa4,#1f6bff) 0 0/300% 100%;animation:gbflow 6s linear infinite;box-shadow:0 4px 16px rgba(47,107,255,.45),0 0 18px rgba(0,200,255,.35);filter:saturate(1.3) brightness(1.08);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.btn-rainbow .ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-rainbow:hover,.btn-rainbow:focus-visible{transform:translateY(-1px)}
 .btn-ghost{background:var(--ghost);border-color:var(--blue-bd);color:var(--blue-t)}
 .btn-ghost:hover{border-color:var(--btn);background:var(--blue-bg);color:var(--blue-t)}
 .sbar{background:rgba(47,107,255,.75)}
@@ -82,13 +85,14 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
    a very thin blue line moves round the edge and the top edge is bold ---------- */
 .feature,.tile.t-shape,.tile.t-studio{position:relative;overflow:hidden;isolation:isolate;
   background:var(--s-surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  border:1px solid rgba(47,107,255,.2);box-shadow:0 10px 30px rgba(47,107,255,.08)!important}
-.feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:4;pointer-events:none;
-  background:linear-gradient(90deg,transparent,#2f6bff 28%,#7aa5ff 50%,#2f6bff 72%,transparent) 0 0/200% 100%;animation:topflow 3.4s linear infinite}
-.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1px;pointer-events:none;opacity:1;
-  background:linear-gradient(115deg,transparent 38%,rgba(47,107,255,.85) 50%,transparent 62%) 0 0/300% 100%;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bsweep 4.2s linear infinite}
-@keyframes topflow{from{background-position:0 0}to{background-position:-200% 0}}
+  border:0!important;box-shadow:0 10px 30px rgba(47,107,255,.08)!important}
+/* very thin static outline */
+.feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:1px solid rgba(47,107,255,.2);pointer-events:none}
+/* one short thin line that runs round the edge (sample 1). It stops while the card is hovered. */
+.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:4px;border-radius:4px;pointer-events:none;transition:opacity .3s;
+  background:linear-gradient(90deg,transparent,#2f6bff 45%,#2f6bff);offset-path:inset(0 round var(--cr,28px));offset-rotate:auto;animation:bmove 7s linear infinite}
+.feature:hover::after,.tile.t-shape:hover::after,.tile.t-studio:hover::after{opacity:0;animation-play-state:paused}
+@keyframes bmove{from{offset-distance:0%}to{offset-distance:100%}}
 .feature .stage,.tile.t-shape .stage{background:none}
 .tile.t-shape .stat b,.tile.t-studio .stat b{color:var(--s-head);-webkit-text-fill-color:var(--s-head);background:none}
 .tile.t-shape .stat span,.tile.t-studio .stat span{color:var(--muted)}
@@ -97,6 +101,12 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
 .burger{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--blue-bd);background:var(--ghost);color:var(--blue-t);place-items:center;font-size:0;line-height:0;cursor:pointer;transition:background-color .2s,transform .2s}
 .burger:active{transform:scale(.92)}
 .burger svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (min-width:861px){
+  .top .bar{position:relative;display:flex;align-items:center;gap:.55rem}
+  .top .bar>.brand{margin-right:auto}
+  .top .bar>nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+  .top .bar>.ntf,.top .bar>.acct,.top .bar>.btn{margin:0;position:relative}
+}
 @media (max-width:860px){
   .burger{display:grid}
   .top .bar:has(>nav){display:flex;gap:.5rem;align-items:center}

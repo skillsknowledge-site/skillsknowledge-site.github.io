@@ -13,5 +13,6 @@
     document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}});
     b.querySelector('button').focus();
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,300);
+  function start(){var L=window.SK_LIVE_READY;if(L&&L.then)L.then(function(d){if(d&&d.flags&&d.flags.noWelcome){try{localStorage.removeItem('sk_welcome')}catch(e){}return}go()},go);else go()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,300);
 })();

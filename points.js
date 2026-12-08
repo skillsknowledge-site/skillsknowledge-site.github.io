@@ -13,7 +13,7 @@
   function day(d){try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return ''}}
   var S=null,tick=0,tok='';
 
-  function shell(inner){root.innerHTML='<div class="pt"><a class="pt-back" href="account">&larr; Profile and settings</a><h1>Points</h1>'+inner+'</div>'}
+  function shell(inner){root.innerHTML='<div class="pt"><a class="pt-back" href="account">&larr; Profile and settings</a><h1>Points</h1>'+inner+'</div>';var o=root.querySelector('.pb-orb');if(o&&window.SK_ORB)window.SK_ORB(o)}
   function say(t){var m=document.getElementById('pt-msg');if(m){m.textContent=t||'';m.hidden=!t}}
 
   var H=null;
@@ -29,6 +29,7 @@
     var ico=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
     var top='<div class="pt-bal card" id="pt-bal"><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
       '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane" aria-label="History" title="History">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'</button></div>'+
+      '<canvas class="pb-orb" aria-hidden="true"></canvas>'+
       '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
       '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
       '<p class="pb-ex">'+(S.lots.length?S.lots.map(function(l){return l.left_pts+' point'+(l.left_pts>1?'s':'')+' &middot; use before '+day(l.expires_at)}).join(' &nbsp;|&nbsp; '):'No points to use yet')+'</p>'+

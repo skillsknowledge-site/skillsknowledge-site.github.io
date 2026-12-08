@@ -119,6 +119,8 @@ function drawWave(ctx,w,h,t){
 }
 var cvOrb=document.getElementById('cv-orb'),cvWave=document.getElementById('cv-wave');
 if(cvOrb)new Scene(cvOrb,dotsA);
+window.SK_ORB=function(c){return new Scene(c,dotsA)};
+(function(){var st=document.getElementById('stats');if(!st)return;if(!('IntersectionObserver' in window)){st.classList.add('st-on');return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){st.classList.add('st-on');o.disconnect()}},{threshold:.3});o.observe(st)})();
 if(cvWave)new Scene(cvWave,drawWave);
 
 /* ---------- counters ---------- */
