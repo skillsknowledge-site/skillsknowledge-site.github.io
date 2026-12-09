@@ -91,8 +91,8 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
 /* very thin static outline */
 .feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:1px solid rgba(47,107,255,.2);pointer-events:none}
 /* one short thin line that runs round the edge (sample 1). It stops while the card is hovered. */
-.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:4px;border-radius:4px;pointer-events:none;transition:opacity .3s;
-  background:linear-gradient(90deg,transparent,#2f6bff 45%,#2f6bff);offset-path:inset(0 round var(--cr,28px));offset-rotate:auto;animation:bmove 7s linear infinite}
+.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:3px;border-radius:3px;pointer-events:none;transition:opacity .3s;
+  background:linear-gradient(90deg,transparent,#2f6bff 45%,#2f6bff);offset-path:inset(2px round calc(var(--cr,28px) - 2px));offset-rotate:auto;animation:bmove 7s linear infinite}
 .feature:hover::after,.tile.t-shape:hover::after,.tile.t-studio:hover::after{opacity:0;animation-play-state:paused}
 @keyframes bmove{from{offset-distance:0%}to{offset-distance:100%}}
 .feature .stage,.tile.t-shape .stage{background:none}
