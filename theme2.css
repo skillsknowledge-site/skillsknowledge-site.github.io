@@ -20,7 +20,8 @@
 :root[data-theme=dark] .top nav a:hover,:root[data-theme=dark] .top nav a[aria-current]{background:var(--s-soft)}
 :root[data-theme=dark] .card,:root[data-theme=dark] .tile,:root[data-theme=dark] .co-card,:root[data-theme=dark] .co-sum,:root[data-theme=dark] .ap-card{border-color:rgba(150,170,255,.14)}
 :root[data-theme=dark] .ap-x{background:var(--s-surface);color:var(--s-ink)}
-:root[data-theme=dark] .ap-f,:root[data-theme=dark] .ap-f input,:root[data-theme=dark] .ap-f textarea{color:var(--s-ink)}
+:root[data-theme=dark] .ap-card{background:var(--s-surface)}
+:root[data-theme=dark] .ap-f,:root[data-theme=dark] .ap-f input,:root[data-theme=dark] .ap-f textarea,:root[data-theme=dark] .ap-f select{color:var(--s-ink)}
 :root[data-theme=dark] .ap-f ::placeholder,:root[data-theme=dark] .af input::placeholder{color:rgba(232,236,250,.4)}
 :root[data-theme=dark] .gt{background:linear-gradient(100deg,rgb(130,160,255),rgb(190,150,255));-webkit-background-clip:text;background-clip:text}
 :root[data-theme=dark] .auth-side{background:linear-gradient(160deg,rgba(80,110,255,.35),rgba(14,19,34,.95) 70%)}
