@@ -982,7 +982,7 @@
     '<div class="ac-head"><div class="av-wrap"><button type="button" class="av big av-edit" id="av-btn" aria-haspopup="true" aria-expanded="false" aria-label="Change profile photo">'+avInner(u)+'<i class="av-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></i></button>'+
       '<div class="av-menu" id="av-menu" role="menu" hidden><label class="av-it" role="menuitem">'+(u.photo?'Change photo':'Add photo')+'<input id="p-file" type="file" accept="image/*" hidden></label>'+(u.photo?'<button class="av-it" type="button" role="menuitem" id="p-reset">Remove photo</button>':'')+'</div></div><div><h1>'+esc(u.name)+'</h1><p>'+(u.username?'@'+esc(u.username)+' · ':'')+esc(u.email)+'</p></div></div>'+
     '<p class="ac-msg" id="ac-msg" role="status" hidden></p>'+
-    (u.ready?'':'<p class="ac-msg bad">The profile database is not set up yet, so username, bio and the other profile fields are switched off. Run <b>supabase-profiles.sql</b> in Supabase.</p>')+
+    (u.ready?'':'<p class="ac-msg ac-static bad">The profile database is not set up yet, so username, bio and the other profile fields are switched off. Run <b>supabase-profiles.sql</b> in Supabase.</p>')+
     '<div class="ac-grid">'+
     '<section class="card ac-wide"><h2>Profile</h2><form id="f-prof" novalidate><div class="ac-two">'+
       '<label>Display name<input id="p-name" type="text" maxlength="60" value="'+esc(u.name)+'" autocomplete="name"></label>'+
@@ -1018,9 +1018,8 @@
       '<div class="ac-del" id="ac-dl" hidden></div>'+
       '<div class="ac-del" id="ac-del" hidden><p class="ac-note">This cannot be undone. Type <b>DELETE</b> to confirm.</p><div class="ac-row"><input id="d-in" type="text" autocomplete="off" aria-label="Type DELETE"><button class="btn btn-solid btn-sm ac-danger" type="button" id="d-go" disabled>Delete forever</button></div></div></section>'+
     '</div>';
-    function msg(t,bad){var m=$('#ac-msg');m.textContent=t;m.className='ac-msg'+(bad?' bad':'');m.hidden=false}
-    if(msgText)msg(msgText);
-    function done(x,t){var y=window.scrollY;header(x);page(x);var m=$('#ac-msg');m.textContent=t;m.className='ac-msg';m.hidden=false;window.scrollTo(0,y)}
+    function msg(t,bad){var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg'+(bad?' bad':'');void m.offsetWidth;m.hidden=false}
+    function done(x,t){var y=window.scrollY;header(x);page(x);var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg';void m.offsetWidth;m.hidden=false;window.scrollTo(0,y)}
 
     /* fixed-max-height scrollable Bio: stays normal single-input height for short text, caps at 98px with scrollbar */
     var bioEl=$('#p-bio');
