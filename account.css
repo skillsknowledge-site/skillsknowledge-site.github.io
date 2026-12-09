@@ -22,8 +22,11 @@
 .ac-sw input:focus-visible+i{outline:2px solid rgb(79,110,247);outline-offset:2px}
 .ac-sw b{display:block;font-size:.94rem;font-weight:800;color:var(--fg)}.ac-sw small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;margin-top:.1rem}
 .ac-dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin:0;font-size:.92rem;font-weight:600}.ac-dl dt{color:var(--muted)}.ac-dl dd{margin:0;font-weight:700}
-.ac-msg{position:fixed;right:20px;bottom:20px;z-index:60;max-width:min(88vw,340px);margin:0;padding:.65rem 1.1rem;border-radius:99px;background:#141c38;color:#fff;font:700 .9rem/1.3 var(--f-body);box-shadow:0 12px 32px rgba(10,20,60,.3);animation:acToastIn .45s cubic-bezier(.2,.9,.3,1) both,acToastOut .4s ease 4.4s forwards;pointer-events:none}
-.ac-msg[hidden]{display:none}.ac-msg.bad{background:#b9202e}
+.ac-msg{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:.45rem;max-width:min(88vw,320px);margin:0;padding:.3rem .85rem .3rem .65rem;border-radius:99px;background:#fff;color:#141c38;border:1px solid rgba(20,28,56,.1);font:700 .82rem/1.2 var(--f-body);box-shadow:0 6px 20px rgba(10,20,60,.16);animation:acToastIn .45s cubic-bezier(.2,.9,.3,1) both,acToastOut .4s ease 4.4s forwards;pointer-events:none}
+.ac-msg::before{content:"";flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ac-msg[hidden]{display:none}.ac-msg.bad{color:#b9202e}.ac-msg.bad::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v8M12 19h.01'/%3E%3C/svg%3E")}
+:root[data-theme=dark] .ac-msg{background:#000;color:#fff;border-color:rgba(255,255,255,.14)}:root[data-theme=dark] .ac-msg.bad{color:#ff8a8a}
+.ac-msg.ac-static::before{display:none}
 .ac-msg.ac-static{position:static;max-width:none;border-radius:14px;background:rgba(185,32,46,.1);color:#b9202e;box-shadow:none;animation:none;pointer-events:auto;margin:0 0 1rem}
 @keyframes acToastIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes acToastOut{to{opacity:0;transform:translateY(8px)}}

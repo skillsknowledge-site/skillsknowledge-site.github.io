@@ -1075,7 +1075,7 @@
       }
       saveProfile(patch).then(function(x){
         if(phoneChanged&&x){x.phoneOk=false;x.phoneAsked='';wr(UKEY,x)}
-        done(x,'Profile saved.');
+        done(x,'Changes saved');
       },function(er){msg(er.message,true)})});
     phoneUi(u,checkDirty);
 
