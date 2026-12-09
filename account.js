@@ -17,10 +17,17 @@
       return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
         if(!r.ok){var em=(j&&(j.msg||j.error_description||j.message))||'Request failed';if(/banned|blocked/i.test(em)&&!/login|password/i.test(path))setTimeout(function(){terminated(rd(UKEY))},0);throw Object.assign(new Error(em),{status:r.status,code:j&&j.code})}return j})});
   }
-  /* coming back from Google on any page: save the session from the address */
+  /* coming back from Google / Microsoft on any page. A LOGIN return is held as "pending" and sent to the log in page,
+     where the person must type their SK password (or finish creating the account). Only a profile "link" return keeps the session. */
   if(/access_token=/.test(location.hash)){
     var hp=new URLSearchParams(location.hash.slice(1));
-    if(hp.get('access_token')){wr(KEY,{access:hp.get('access_token'),refresh:hp.get('refresh_token'),exp:Date.now()+(+hp.get('expires_in')||3600)*1000,provider:(function(){try{return sessionStorage.getItem('sk_oauth')||'google'}catch(e){return 'google'}})()});if(hp.get('type')==='recovery'){try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}}
+    if(hp.get('access_token')){
+      var goK=null,oldS=rd(KEY);try{goK=sessionStorage.getItem('sk_oauth_go');sessionStorage.removeItem('sk_oauth_go')}catch(e){}
+      var nS={access:hp.get('access_token'),refresh:hp.get('refresh_token'),exp:Date.now()+(+hp.get('expires_in')||3600)*1000,provider:goK&&goK!=='link'?goK:((oldS&&oldS.provider)||'email')};
+      if(hp.get('type')==='recovery'){wr(KEY,nS);try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}
+      else if(goK&&goK!=='link'){try{sessionStorage.setItem('sk_pend',JSON.stringify(nS))}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}location.replace(/^https?:$/.test(location.protocol)?'login':'login.html')}
+      else{wr(KEY,nS);if(goK==='link'){try{sessionStorage.setItem('sk_linked','1')}catch(e){}}}
+    }
     try{history.replaceState(null,'',location.pathname)}catch(e){}
   }
   /* ---- session ---- */
@@ -46,7 +53,7 @@
       photo:m.custom_avatar||'',bio:pr.bio||'',phone:pr.phone||'',phoneOk:!!pr.phone_verified,phoneAsked:pr.phone_verify_asked||'',
       unchanged:pr.username_changed_at||'',waived:!!pr.username_cooldown_waived,
       role:pr.role||'member',blocked:!!pr.blocked&&(!pr.blocked_until||new Date(pr.blocked_until).getTime()>Date.now()),reason:pr.block_reason||'',code:pr.block_code||'',website:pr.website||'',location:pr.location||'',
-      provider:(u.app_metadata&&u.app_metadata.provider)||'google',pwAt:m.pw_changed_at||'',hasPw:!!m.pw_changed_at||((u.app_metadata&&u.app_metadata.provider)||'google')==='email',created:u.created_at,unlockAt:pr.points_unlock_at||(u.created_at?new Date(new Date(u.created_at).getTime()+3600000).toISOString():''),until:pr.blocked_until||'',last:u.last_sign_in_at,prefs:m.prefs||{},ready:ready};
+      provider:(u.app_metadata&&u.app_metadata.provider)||'google',emailOk:!!pr.email_verified,emailSrc:pr.email_source||'password',ids:(u.identities||[]).map(function(i){return {id:i.identity_id||i.id,provider:i.provider}}),pwAt:m.pw_changed_at||'',hasPw:!!m.pw_changed_at||!!pr.pw_set||((u.app_metadata&&u.app_metadata.provider)||'google')==='email',created:u.created_at,unlockAt:pr.points_unlock_at||(u.created_at?new Date(new Date(u.created_at).getTime()+3600000).toISOString():''),until:pr.blocked_until||'',last:u.last_sign_in_at,prefs:m.prefs||{},ready:ready};
   }
   function getProfile(t,id){
     return api('/rest/v1/profiles?id=eq.'+encodeURIComponent(id)+'&select=*',{token:t}).then(function(r){
@@ -573,7 +580,6 @@
     if(!lockDate)evaluate();
     setTimeout(function(){if(!lockDate)inp.focus()},50);
   }
-  function usernameStep(u){openUsernameModal(u,false)}
 
   /* Sleek Change Email window -> submits change, logs out & opens Login verification screen */
   function openEmailModal(u){
@@ -699,6 +705,8 @@
     var back=null;try{back=JSON.parse(localStorage.getItem('sk_after')||'null');localStorage.removeItem('sk_after')}catch(e){}
     if(back&&/^[a-z0-9-]+\.html$/.test(back.p||'')&&Date.now()-back.t<600000){location.replace(back.p);return}
     if(onLogin&&!/signup|error/.test(location.hash+location.search)){goReplace('account');return}
+    var lkd=false;try{lkd=sessionStorage.getItem('sk_linked')==='1';if(lkd)sessionStorage.removeItem('sk_linked')}catch(e){}
+    if(lkd&&!onAcct){goReplace('account');try{sessionStorage.setItem('sk_linked','1')}catch(e){}return}
     if(cached){header(cached);if(onAcct)page(cached)}
     token().then(function(t){return t&&api('/rest/v1/rpc/release_block_if_due',{method:'POST',token:t,body:{}})}).catch(function(){}).then(function(){return loadUser()}).then(function(u){
       if((u&&u.blocked)||banned){terminated(u||cached);return}
@@ -706,8 +714,8 @@
       applyPrefs(u.prefs&&Object.keys(u.prefs).length?u.prefs:rd(PKEY));header(u);beat(u);
       var rec=false;try{rec=sessionStorage.getItem('sk_recovery')==='1';sessionStorage.removeItem('sk_recovery')}catch(e){}
       refStep(u);
-      if(rec)passDialog();else if(u.ready&&!u.username&&!document.body.classList.contains('adm'))usernameStep(u);
-      if(onAcct)page(u);
+      if(rec)passDialog();
+      if(onAcct){page(u);var lk2=false;try{lk2=sessionStorage.getItem('sk_linked')==='1';sessionStorage.removeItem('sk_linked')}catch(e){}if(lk2){var mm=$('#ac-msg');if(mm){mm.textContent='Account connected.';mm.className='ac-msg';mm.hidden=false}}}
     });
   }
 
@@ -900,6 +908,72 @@
           var tp=$('#ph-tip');if(tp)tp.innerHTML='<b>Verification requested</b><span>We check numbers by hand. You will get a notification here when yours is verified.</span>'},
           function(){r.hidden=false;r.className='ph-res bad';r.textContent='Could not send the request. Please try again.';send.disabled=false})})})}
 
+  /* ---- sign-in method icons, email verification, Google / Microsoft linking ---- */
+  var PI={google:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>',
+    azure:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>',
+    email:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>'};
+  var PN={google:'Google',azure:'Microsoft',email:'Email and password'};
+  function provList(u){var l=[],seen={};(u.ids||[]).forEach(function(i){if(PI[i.provider]&&!seen[i.provider]){seen[i.provider]=1;l.push(i.provider)}});if(!l.length)l.push(PI[u.provider]?u.provider:'email');return l}
+  function methodIcons(u){return '<span class="mi-row">'+provList(u).map(function(p){return '<span class="mi" title="'+esc(PN[p])+'">'+PI[p]+'<b>'+esc(PN[p])+'</b></span>'}).join('')+'</span>'}
+  function emailState(u){
+    var src=PI[u.emailSrc]?u.emailSrc:'email';
+    return '<div class="em-state"><span class="em-src" title="'+(src==='email'?'Typed in by you':'Came from '+PN[src])+'">'+PI[src]+'</span>'+
+      (u.emailOk?'<span class="em-ok">Verified</span>':'<span class="em-un">Unverified</span><button type="button" class="em-send" id="em-send">Send code</button>')+'</div>';
+  }
+  function linkBox(u){
+    var has={};(u.ids||[]).forEach(function(i){has[i.provider]=i.id});
+    return '<div class="lk-box"><b>Connected sign-ins</b>'+['google','azure'].map(function(p){
+      return '<div class="lk-row"><span class="mi">'+PI[p]+'<b>'+PN[p]+'</b></span>'+(has[p]?'<button type="button" class="btn btn-ghost btn-sm" data-unlink="'+p+'">Unbind</button>':'<button type="button" class="btn btn-ghost btn-sm" data-link="'+p+'">Bind</button>')+'</div>'}).join('')+
+      '<p class="ac-note" id="lk-n">Unbinding needs a code we email to you.</p></div>';
+  }
+  /* asks for the 6-digit emailed code, then calls ok(freshToken) */
+  function codeBox(u,title,note,ok){
+    var d=overlay('<form class="un-box un-modal em-modal" novalidate role="dialog" aria-modal="true"><button class="un-x" type="button" id="cb-x" aria-label="Close">&times;</button>'+
+      '<div class="em-ico" aria-hidden="true">'+PI.email+'</div><h2>'+esc(title)+'</h2><p class="em-sub" id="cb-s">Sending a 6-digit code to <b>'+esc(u.email)+'</b>…</p>'+
+      '<div class="un-in em-input"><input id="cb-c" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code" disabled></div><div class="un-st" id="cb-e" role="alert"></div>'+
+      '<div class="un-row"><button class="un-link" type="button" id="cb-re">Send a new code</button><button class="btn btn-solid btn-sm" type="submit" id="cb-go" disabled>Done</button></div></form>');
+    d.classList.add('ph-back');
+    var inp=$('#cb-c',d),er=$('#cb-e',d),go=$('#cb-go',d),sub=$('#cb-s',d);
+    function close(){d.remove()}
+    $('#cb-x',d).addEventListener('click',close);
+    function send(){
+      api('/auth/v1/otp',{method:'POST',body:{email:u.email,create_user:false}}).then(function(){sub.innerHTML=esc(note)+' We sent a code to <b>'+esc(u.email)+'</b>.';inp.disabled=false;go.disabled=false;inp.focus()},
+        function(x){sub.textContent='';er.textContent=/rate|many|seconds/i.test(x.message||'')?'Too many tries. Wait a minute and try again.':(x.message||'The code could not be sent.');er.className='un-st bad'});
+    }
+    send();$('#cb-re',d).addEventListener('click',function(){er.textContent='';send()});
+    inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'')});
+    d.querySelector('form').addEventListener('submit',function(e){
+      e.preventDefault();var c=inp.value;if(c.length<6){er.textContent='Type the code from your email.';er.className='un-st bad';return}
+      go.disabled=true;er.textContent='';
+      api('/auth/v1/verify',{method:'POST',body:{type:'email',email:u.email,token:c}}).then(function(j){
+        if(!j||!j.access_token)throw new Error('That code is not correct.');
+        return ok(j.access_token,close);
+      }).catch(function(x){go.disabled=false;er.textContent=/expired|invalid|incorrect/i.test(x.message||'')?'That code is not correct or has expired.':(x.message||'Something went wrong.');er.className='un-st bad'});
+    });
+  }
+  function wireLinks(u,done){
+    var em=$('#em-send');
+    if(em)em.addEventListener('click',function(){
+      codeBox(u,'Verify your email','Type the code to confirm this email is yours.',function(tok,close){
+        return api('/rest/v1/rpc/mark_email_verified',{method:'POST',token:tok,body:{}}).then(function(){close();done(Object.assign({},u,{emailOk:true}),'Your email is verified.');loadUser().then(function(x){if(x)done(x,'Your email is verified.')})});
+      });
+    });
+    [].forEach.call(document.querySelectorAll('[data-link]'),function(b){b.addEventListener('click',function(){
+      var p=b.dataset.link;b.disabled=true;
+      token().then(function(t){return fetch(url+'/auth/v1/user/identities/authorize?provider='+p+(p==='azure'?'&scopes=email':'')+'&skip_http_redirect=true&redirect_to='+encodeURIComponent(location.origin+location.pathname.replace(/[^\/]*$/,'')),{headers:{apikey:C.anon,Authorization:'Bearer '+t}})}).then(function(r){return r.json()}).then(function(j){
+        if(!j||!j.url)throw new Error(j&&(j.msg||j.message)||'Linking is not switched on in Supabase.');
+        try{sessionStorage.setItem('sk_oauth_go','link')}catch(e){}location.href=j.url;
+      }).catch(function(x){b.disabled=false;var n=$('#lk-n');if(n){n.textContent=x.message;n.classList.add('ac-bad')}});
+    })});
+    [].forEach.call(document.querySelectorAll('[data-unlink]'),function(b){b.addEventListener('click',function(){
+      var p=b.dataset.unlink,id=(u.ids.filter(function(i){return i.provider===p})[0]||{}).id,n=$('#lk-n');
+      if(u.ids.length<2){n.textContent='Your account needs another sign-in method before you can unbind '+PN[p]+'.';n.classList.add('ac-bad');return}
+      codeBox(u,'Unbind '+PN[p],'Type the code to unbind '+PN[p]+'.',function(tok,close){
+        return fetch(url+'/auth/v1/user/identities/'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:C.anon,Authorization:'Bearer '+tok}}).then(function(r){
+          if(!r.ok)throw new Error('Could not unbind. Try again.');close();return loadUser()}).then(function(x){done(x||u,PN[p]+' was unbound.')});
+      });
+    })});
+  }
   function page(u){
     var root=$('#acct');if(!root)return;
     if(u.owner===undefined&&u.ready){u.owner=false;token().then(function(t){return t&&api('/rest/v1/rpc/admin_whoami',{method:'POST',token:t,body:{}})}).then(function(me){if(me&&me.is_owner){u.owner=true;page(u)}}).catch(function(){})}
@@ -916,16 +990,16 @@
       '<label>Bio<textarea id="p-bio" maxlength="160" rows="1"'+(u.ready?'':' disabled')+'>'+esc(u.bio)+'</textarea><small>Up to 160 characters.</small></label>'+
       '<div class="ac-two"><label>Website<input id="p-web" type="text" maxlength="120" placeholder="https://" value="'+esc(u.website)+'" autocomplete="url"'+(u.ready?'':' disabled')+'></label>'+
       '<label>Location<input id="p-loc" type="text" maxlength="60" value="'+esc(u.location)+'" autocomplete="address-level2"'+(u.ready?'':' disabled')+'></label></div>'+
-      '<div class="ac-two"><div class="ph-field"><span class="ph-lbl">Email</span><div class="em-disp-in"><input id="p-email" type="email" readonly value="'+esc(u.email)+'" aria-label="Email"><button type="button" class="em-edit-btn" id="em-edit-btn" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.pencil+'</svg></button></div></div>'+
+      '<div class="ac-two"><div class="ph-field"><span class="ph-lbl">Email</span><div class="em-disp-in"><input id="p-email" type="email" readonly value="'+esc(u.email)+'" aria-label="Email"><button type="button" class="em-edit-btn" id="em-edit-btn" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.pencil+'</svg></button></div>'+emailState(u)+'</div>'+
       phoneField(u)+'</div>'+
       '<div class="ac-row" id="p-save-row" hidden><button class="btn btn-solid btn-sm" id="p-save-btn" type="submit">Save</button></div></form></section>'+
     '<section class="card"><h2>Preferences</h2>'+
       '<div class="ac-theme" role="radiogroup" aria-label="Colour theme"><b>Appearance</b><div>'+[['light','Light'],['dark','Dark'],['system','System']].map(function(o){return '<label><input type="radio" name="s-theme" value="'+o[0]+'"'+((p.theme||'light')===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div><small>Dark and light mode. System follows your device.</small></div>'+
       '<label class="ac-sw"><input type="checkbox" id="s-motion"'+(p.reduceMotion?' checked':'')+'><i></i><span><b>Reduce motion</b><small>Turns off snow and page animations on this site.</small></span></label>'+
       '<label class="ac-sw"><input type="checkbox" id="s-big"'+(p.bigText?' checked':'')+'><i></i><span><b>Larger text</b><small>Makes the writing on every page bigger.</small></span></label>'+
-      '<label class="ac-sw"><input type="checkbox" id="s-news"'+(p.updates?' checked':'')+'><i></i><span><b>Email updates</b><small>Occasional news about new work. Off by default.</small></span></label></section>'+
-    '<section class="card"><h2>Account</h2><dl class="ac-dl"><dt>Signed in with</dt><dd>'+esc(u.provider==='google'?'Google':u.provider)+'</dd><dt>Member since</dt><dd>'+esc(fmt(u.created))+'</dd><dt>Last sign-in</dt><dd>'+esc(fmt(u.last))+'</dd></dl>'+
-      '<div class="ac-row"><button class="btn btn-solid btn-sm" type="button" id="a-out">Log out</button><button class="btn btn-ghost btn-sm" type="button" id="a-all">Log out everywhere</button></div></section>'+
+      '<label class="ac-sw"><input type="checkbox" id="s-news"'+(p.updates?' checked':'')+'><i></i><span><b>Email updates</b><small>Occasional news about new work. Off by default. Security emails (codes, password reset) are always sent and cannot be turned off.</small></span></label></section>'+
+    '<section class="card"><h2>Account</h2><dl class="ac-dl"><dt>Signed in with</dt><dd>'+methodIcons(u)+'</dd><dt>Member since</dt><dd>'+esc(fmt(u.created))+'</dd><dt>Last sign-in</dt><dd>'+esc(fmt(u.last))+'</dd></dl>'+
+      '<div class="ac-row"><button class="btn btn-solid btn-sm" type="button" id="a-out">Log out</button><button class="btn btn-ghost btn-sm" type="button" id="a-all">Log out everywhere</button></div>'+linkBox(u)+'</section>'+
     '<section class="card" id="pts-card"><h2>Points</h2><p class="ac-note" id="pts-n">Earn points by sharing your reference code. Every point takes '+(window.SKM?SKM.usd(0.1):'a little')+' off your next order.</p>'+
       '<div class="ac-row">'+(ptsLink(u).indexOf('pts-off')>-1?'<span class="ac-note">Points are not open yet.</span>':'<a class="btn btn-solid btn-sm" href="points">Open points</a>')+'</div></section>'+
     '<section class="card"><h2>Password</h2>'+
@@ -982,6 +1056,7 @@
         openUsernameModal(u,true,function(x){done(x,'Username updated to @'+x.username+'.')});
       });
     }
+    wireLinks(u,done);
     var emBtn=$('#em-edit-btn');
     if(emBtn){
       emBtn.addEventListener('click',function(){

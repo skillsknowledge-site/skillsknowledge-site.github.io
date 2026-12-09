@@ -10,7 +10,7 @@
   var RESERVED=['admin','administrator','root','support','owner','moderator','system','api','login','account','sk','skillsknowledge'];
   var EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var LOGO='<svg viewBox="1.1 1.5 131.8 97.0" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg>';
-  var el=null,step=0,data={first:'',last:'',email:'',uid:'',token:''},cool=0,coolT=0,nameT=0,freeName='';
+  var social=null,el=null,step=0,data={first:'',last:'',email:'',uid:'',token:''},cool=0,coolT=0,nameT=0,freeName='';
 
   function $(s){return el.querySelector(s)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -55,7 +55,7 @@
   function build(){
     el=document.createElement('div');el.className='su';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','su-h');
     el.innerHTML='<div class="su-load" aria-hidden="true"><i id="su-bar"></i></div><div class="su-card">'+
-      '<div class="su-top"><span class="su-logo">'+LOGO+'</span></div>'+
+      '<div class="su-top"><span class="su-logo">'+LOGO+'</span></div><div class="su-chipw" id="su-chipw" hidden></div>'+
       
       '<form class="su-step" data-s="0" novalidate><h2 id="su-h">What is your name?</h2><p class="su-sub">Create your SkillsKnowledge account. It takes less than a minute.</p>'+
         '<div class="su-two">'+field('su-fn','First name','text','autocomplete="given-name" maxlength="40"')+field('su-ln','Last name','text','autocomplete="family-name" maxlength="40"')+'</div><p class="su-msg" id="su-m0" role="alert"></p>'+
@@ -89,10 +89,10 @@
   function gate(){var go=$('#su-go4');if(go)go.disabled=!(freeName&&$('#su-terms').checked)}
   function show(n){
     step=n;[].forEach.call(el.querySelectorAll('.su-step'),function(s){s.hidden=+s.dataset.s!==n});
-    var bar=$('#su-bar');if(bar)bar.style.width=Math.min(100,Math.round((n+1)/6*100))+'%';
+    var bar=$('#su-bar');if(bar)bar.style.width=social?(n===2?'50%':'90%'):Math.min(100,Math.round((n+1)/6*100))+'%';
     var f=el.querySelector('.su-step:not([hidden]) input');if(f)setTimeout(function(){f.focus()},40);
   }
-  function close(){if(!el)return;clearInterval(coolT);var gone=el;gone.classList.add('out');setTimeout(function(){gone.remove()},220);el=null;document.body.style.overflow='';
+  function close(){if(!el)return;clearInterval(coolT);var gone=el;gone.classList.add('out');setTimeout(function(){gone.remove()},220);el=null;social=null;document.body.style.overflow='';
     if(location.hash==='#signup')history.replaceState(null,'',location.pathname+location.search)}
 
   function stepName(){
@@ -119,6 +119,13 @@
     var p=$('#su-pw').value,b=$('#su-pw').closest('form').querySelector('.btn');
     if(p.length<8||!/[a-z]/i.test(p)||!/[0-9]/.test(p)){say('su-m2','Use at least 8 characters with a letter and a number.','bad');return}
     if(p!==$('#su-pw2').value){say('su-m2','The two passwords are not the same.','bad');return}
+    if(social){
+      busy(b,true,'Saving…');say('su-m2','');
+      api('/auth/v1/user',{password:p,data:{pw_changed_at:new Date().toISOString()}},social.tok,'PUT').then(function(){
+        return api('/rest/v1/rpc/onboard_pw_done',{},social.tok)}).then(function(){
+        busy(b,false,'Next');if(social.st.has_username){socialFinish()}else show(4)},function(er){busy(b,false,'Next');say('su-m2',er.message,'bad')});
+      return;
+    }
     if(!ready){say('su-m2','The database is not connected yet, so accounts cannot be created.','bad');return}
     busy(b,true,'Sending code…');say('su-m2','');
     checkReg({p_email:data.email}).then(function(r){
@@ -184,18 +191,74 @@
     var p=document.getElementById('li-pw');if(p)p.focus();
   }
   function finish(){
+    if(social){socialFinish();return}
     if(!freeName||!$('#su-terms').checked){say('su-m4','Pick an available username and accept the Terms and Privacy Policy.','bad');return}
     var go=$('#su-go4');busy(go,true,'Saving…');
     api('/rest/v1/profiles?id=eq.'+encodeURIComponent(data.uid),{username:freeName,display_name:(data.first+' '+data.last).slice(0,60),updated_at:new Date().toISOString()},data.token,'PATCH').then(function(){
       var rc=refFromUrl();
       return rc?api('/rest/v1/rpc/claim_reference',{p_code:rc},data.token).then(function(){},function(){}):null;
-    }).then(function(){
+    }).then(function(){return api('/rest/v1/rpc/onboard_pw_done',{},data.token).then(function(){return api('/rest/v1/rpc/mark_email_verified',{},data.token)}).then(function(){},function(){})}).then(function(){
       try{localStorage.removeItem('sk_ref');localStorage.removeItem('sk_sess');localStorage.setItem('sk_welcome',JSON.stringify({name:data.first,t:Date.now()}))}catch(e){}
       api('/auth/v1/logout',null,data.token).catch(function(){});
       show(5);setTimeout(toLogin,1300)},function(er){busy(go,false,'Finish');
       say('su-m4',er.status===409||er.code==='23505'?'That username is already taken.':er.message,'bad')});
   }
 
+  /* ---- Google / Microsoft first sign-in: starts at the password step, no code ---- */
+  var GI='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+  var MI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>';
+  var EI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>';
+  window.SK_ICONS={google:GI,azure:MI,email:EI};
+  function chip(){
+    var w=$('#su-chipw');if(!w||!social)return;
+    var src=social.st.email_source,ic=src==='google'?GI:src==='azure'?MI:EI;
+    w.hidden=false;
+    w.innerHTML='<div class="su-chip"><span class="su-chip-ic">'+ic+'</span><span class="su-chip-em">'+esc(social.st.email)+'</span><button type="button" class="su-chip-ch" id="su-chip-ch">change</button></div>';
+    $('#su-chip-ch').addEventListener('click',chipEdit);
+  }
+  function chipEdit(){
+    var w=$('#su-chipw');
+    w.innerHTML='<form class="su-chip su-chip-ed" novalidate><input id="su-chip-in" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(social.st.email)+'" aria-label="Email"><button type="submit" class="su-chip-ch" id="su-chip-ok">save</button><button type="button" class="su-chip-ch su-chip-x" id="su-chip-no">cancel</button></form><p class="su-msg" id="su-mc" role="alert"></p>';
+    var i=$('#su-chip-in');i.focus();i.select();
+    $('#su-chip-no').addEventListener('click',chip);
+    w.querySelector('form').addEventListener('submit',function(e){
+      e.preventDefault();e.stopPropagation();
+      var v=i.value.trim().toLowerCase(),b=$('#su-chip-ok');
+      if(v===social.st.email.toLowerCase()){chip();return}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say('su-mc','Enter a real email address.','bad');return}
+      b.disabled=true;say('su-mc','Checking…');
+      api('/rest/v1/rpc/onboard_change_email',{p_email:v},social.tok).then(function(){
+        social.st.email=v;social.st.email_source='manual';chip();
+      },function(er){b.disabled=false;say('su-mc',/already/i.test(er.message)?'That email already has an account.':er.message,'bad')});
+    });
+  }
+  function socialFinish(){
+    var go=$('#su-go4'),nm=(social.st.name||'').slice(0,60);
+    if(!social.st.has_username&&(!freeName||!$('#su-terms').checked)){say('su-m4','Pick an available username and accept the Terms and Privacy Policy.','bad');return}
+    if(go)busy(go,true,'Saving…');
+    var body={updated_at:new Date().toISOString()};if(freeName)body.username=freeName;if(nm&&!social.st.has_username)body.display_name=nm;
+    api('/rest/v1/profiles?id=eq.'+encodeURIComponent(social.st.id),body,social.tok,'PATCH').then(function(){
+      var rc=refFromUrl();return rc?api('/rest/v1/rpc/claim_reference',{p_code:rc},social.tok).then(function(){},function(){}):null;
+    }).then(function(){return api('/rest/v1/rpc/onboard_finish',{},social.tok).then(function(){},function(){})}).then(function(){
+      try{
+        localStorage.removeItem('sk_ref');sessionStorage.removeItem('sk_pend');
+        localStorage.setItem('sk_sess',JSON.stringify(social.sess));
+        localStorage.setItem('sk_welcome',JSON.stringify({name:(nm||'').split(' ')[0],t:Date.now(),social:true}));
+      }catch(e){}
+      home();
+    },function(er){if(go)busy(go,false,'Finish');say('su-m4',er.status===409||er.code==='23505'?'That username is already taken.':er.message,'bad')});
+  }
+  window.skSignupSocial=function(st,sess){
+    if(el)return;
+    social={st:st,sess:sess,tok:sess.access};
+    if(!st.name)st.name='';
+    build();
+    var back=el.querySelector('.su-step[data-s="2"] [data-to]');if(back)back.remove();
+    var h=el.querySelector('.su-step[data-s="2"] .su-sub');if(h)h.textContent='You joined with '+(st.email_source==='google'?'Google':st.email_source==='azure'?'Microsoft':'your email')+'. Now make an SK password. You will type it each time you log in with Google or Microsoft. No code is needed.';
+    var t=el.querySelector('.su-step[data-s="4"] .su-sub');
+    chip();show(2);
+    if(st.has_username){var un=el.querySelector('.su-step[data-s="4"]');if(un)un.remove()}
+  };
   function refFromUrl(){var m=location.search.match(/[?&]ref=([A-Za-z0-9-]{3,14})/),v=m?m[1].toUpperCase():'';try{if(v)localStorage.setItem('sk_ref',v);else v=localStorage.getItem('sk_ref')||''}catch(e){}return v}
   function start(e){
     if(e)e.preventDefault();

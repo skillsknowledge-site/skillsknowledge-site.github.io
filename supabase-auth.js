@@ -21,13 +21,17 @@
     return m||'Something went wrong. Please try again.';
   }
   function saveSession(j){try{localStorage.setItem('sk_sess',JSON.stringify({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,provider:'email'}))}catch(e){}}
-  /* coming back from Google or an email link: Supabase puts the session in the address */
+  /* coming back from Google / Microsoft: held as "pending" and checked on the log in page (SK password, or finishing sign-up) */
   if(/access_token=/.test(location.hash)){
     var p=new URLSearchParams(location.hash.slice(1));
     if(p.get('access_token')){
-      try{localStorage.setItem('sk_sess',JSON.stringify({access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000,provider:(function(){try{return sessionStorage.getItem('sk_oauth')||'google'}catch(e){return 'google'}})()}))}catch(e){}
-      if(p.get('type')==='recovery'){try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}
-      history.replaceState(null,'',location.pathname);home();return}
+      var go=null;try{go=sessionStorage.getItem('sk_oauth_go');sessionStorage.removeItem('sk_oauth_go')}catch(e){}
+      var ns={access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000,provider:go&&go!=='link'?go:'email'};
+      history.replaceState(null,'',location.pathname);
+      if(p.get('type')==='recovery'){try{localStorage.setItem('sk_sess',JSON.stringify(ns));sessionStorage.setItem('sk_recovery','1')}catch(e){}home();return}
+      if(go&&go!=='link'){try{sessionStorage.setItem('sk_pend',JSON.stringify(ns))}catch(e){}location.replace(web?'login':'login.html');return}
+      try{localStorage.setItem('sk_sess',JSON.stringify(ns));if(go==='link')sessionStorage.setItem('sk_linked','1')}catch(e){}
+      home();return}
   }
   var q=new URLSearchParams(location.search);
   var err=q.get('error_description')||(/error_description=/.test(location.hash)&&new URLSearchParams(location.hash.slice(1)).get('error_description'));
@@ -40,7 +44,7 @@
   window.skAuth={
     social:function(provider){
       if(provider!=='google'&&provider!=='azure')return Promise.reject(new Error('That sign-in is not switched on.'));
-      try{sessionStorage.setItem('sk_oauth',provider)}catch(e){}
+      try{sessionStorage.setItem('sk_oauth',provider);sessionStorage.setItem('sk_oauth_go',provider)}catch(e){}
       location.href=url+'/auth/v1/authorize?provider='+provider+(provider==='azure'?'&scopes=email':'')+'&redirect_to='+encodeURIComponent(base());
       return new Promise(function(){});
     },

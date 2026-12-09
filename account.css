@@ -182,3 +182,15 @@
 .ac-chk{display:flex;gap:.5rem;align-items:flex-start;font:600 .88rem/1.4 var(--f-body)}.ac-chk input{margin-top:.2rem}.ac-bad{color:#c0263d}#ac-dl input[type=text]{flex:1;min-width:0}
 
 #acct .ac-grid .btn.ac-danger{background:#a30f1a;color:#fff}#acct .ac-grid .btn.ac-danger:hover{background:#7d0b14}
+
+/* sign-in method icons, email state, connected sign-ins */
+.mi-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.mi{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .7rem .3rem .45rem;border-radius:99px;background:var(--s-soft,rgba(47,107,255,.08))}
+.mi svg{width:18px;height:18px;flex:none}.mi b{font-weight:700;font-size:.88rem}
+.em-state{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font:700 .85rem var(--f-body)}
+.em-src{display:grid;place-items:center;width:22px;height:22px}.em-src svg{width:18px;height:18px}
+.em-ok{color:#15803d}.em-un{color:#b45309}
+.em-send{border:0;background:none;color:#2f6bff;font:800 .85rem var(--f-body);cursor:pointer;padding:.15rem .4rem;border-radius:99px}
+.em-send:hover{background:rgba(47,107,255,.1)}
+.lk-box{display:grid;gap:.5rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(120,130,170,.25)}
+.lk-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}

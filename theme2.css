@@ -152,12 +152,20 @@ dialog.fbx{scrollbar-width:none;-ms-overflow-style:none}dialog.fbx::-webkit-scro
 .btn-es:hover,.btn-es:focus-visible,.btn-es:active{background:#000!important;color:#fff!important;border-color:transparent!important}
 .btn-es:hover .es-x,.btn-es:focus-visible .es-x,.btn-es:active .es-x{max-width:7em;opacity:1}
 
-/* welcome message after the first log in */
-.wl{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(10,14,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease}
+/* welcome message after the first log in: big, bright card with a glow and falling sparkles */
+.wl{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(10,14,30,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .4s ease;overflow:hidden}
 .wl.in{opacity:1}
-.wl-card{width:min(100%,400px);display:grid;justify-items:center;gap:.8rem;text-align:center;padding:2rem 1.6rem;border-radius:24px;background:#fff;color:#141c38;box-shadow:0 30px 80px rgba(10,20,60,.35);transform:translateY(18px) scale(.97);transition:transform .5s cubic-bezier(.2,1,.3,1)}
+.wl-card{position:relative;width:min(100%,560px);display:grid;justify-items:center;gap:1rem;text-align:center;padding:3rem 2rem 2.4rem;border-radius:34px;background:linear-gradient(160deg,#fff 40%,#eef3ff);color:#141c38;box-shadow:0 0 0 1.5px rgba(47,107,255,.25),0 40px 110px rgba(47,107,255,.4);transform:translateY(24px) scale(.94);transition:transform .6s cubic-bezier(.2,1.2,.3,1);overflow:hidden}
+.wl-card::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,rgba(47,107,255,.28),transparent),radial-gradient(closest-side at 80% 40%,rgba(236,72,153,.22),transparent);pointer-events:none}
 .wl.in .wl-card{transform:none}
-.wl-card h2{margin:0;font:800 1.7rem/1.15 var(--f-display)}
-.wl-card p{margin:0;color:#566083}
-.wl-tick{width:76px;height:76px}.wl-tick circle{fill:#2eb88a}.wl-tick path{fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
-.wl-card .btn{margin-top:.4rem}
+.wl-card>*{position:relative}
+.wl-card h2{margin:0;font:900 clamp(2rem,6vw,2.7rem)/1.1 var(--f-display);background:linear-gradient(90deg,#2f6bff,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl-card p{margin:0;color:#566083;font-size:1.08rem;line-height:1.6;max-width:42ch}
+.wl-tick{width:110px;height:110px;filter:drop-shadow(0 10px 24px rgba(46,184,138,.45));animation:wlPop .7s cubic-bezier(.2,1.4,.3,1) both}
+.wl-tick circle{fill:#2eb88a}.wl-tick path{fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes wlPop{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.wl-card .btn{margin-top:.6rem;padding:.95rem 2.6rem;font-size:1.05rem}
+.wl-note{padding:.7rem 1rem;border-radius:14px;background:rgba(245,158,11,.14);color:#92400e!important;font-size:.95rem!important}
+.wl-spark{position:absolute;top:-12px;width:9px;height:9px;border-radius:2px;opacity:.9;animation:wlFall linear forwards;pointer-events:none}
+@keyframes wlFall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.wl-spark{display:none}.wl-tick{animation:none}}
