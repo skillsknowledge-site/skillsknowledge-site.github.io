@@ -4,7 +4,8 @@
 .ac-head h1{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;margin:0}
 .ac-head p{margin:.15rem 0 0;color:var(--muted)}
 .av.big{width:76px;height:76px;font-size:1.9rem}
-.ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;font-weight:600}
+.ac-grid{display:block;column-count:2;column-gap:12px;font-weight:600}
+.ac-grid>.card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 12px}
 .ac-grid .card{display:grid;gap:.65rem;align-content:start}
 .ac-grid h2{font-size:1.08rem;margin:0}
 .ac-grid label{display:grid;gap:.26rem;font:700 .84rem var(--f-body);color:var(--muted)}
@@ -22,7 +23,7 @@
 .ac-sw b{display:block;font-size:.94rem;font-weight:800;color:var(--fg)}.ac-sw small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;margin-top:.1rem}
 .ac-dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin:0;font-size:.92rem;font-weight:600}.ac-dl dt{color:var(--muted)}.ac-dl dd{margin:0;font-weight:700}
 .ac-msg{position:sticky;top:64px;z-index:5;margin:0 0 1rem;padding:.6rem .9rem;border-radius:14px;background:rgba(var(--tint),.1);font-size:.9rem}.ac-msg.bad{color:#b9202e}
-@media (max-width:720px){.ac-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.ac-grid{column-count:1}}
 .ac-grid form{display:grid;gap:.68rem}
 .ac-grid label.btn{display:inline-flex;font:700 .84rem var(--f-body);color:inherit}
 
@@ -46,7 +47,7 @@
 :root[data-theme=dark] .ac-grid .btn-ghost{background:rgba(148,163,184,.16)}
 :root[data-theme=dark] .ac-grid .btn-ghost:hover{background:rgba(148,163,184,.26)}
 .av.big{width:84px;height:84px;font-size:2rem}
-.ac-wide{grid-column:1/-1}
+.ac-wide{column-span:all}
 .ac-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ac-grid textarea{width:100%;padding:.65rem .85rem;border-radius:14px;border:0;color:var(--fg);font:500 .92rem/1.45 var(--f-body);outline:0;resize:none}
 #p-bio{resize:none!important;height:42px;min-height:42px;max-height:96px;overflow-y:auto;line-height:1.45}
@@ -179,3 +180,5 @@
 /* notification sub headings: Website > Important | Announces */
 
 .ac-chk{display:flex;gap:.5rem;align-items:flex-start;font:600 .88rem/1.4 var(--f-body)}.ac-chk input{margin-top:.2rem}.ac-bad{color:#c0263d}#ac-dl input[type=text]{flex:1;min-width:0}
+
+#acct .ac-grid .btn.ac-danger{background:#a30f1a;color:#fff}#acct .ac-grid .btn.ac-danger:hover{background:#7d0b14}

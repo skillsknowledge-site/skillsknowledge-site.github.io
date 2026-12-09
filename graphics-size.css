@@ -27,6 +27,7 @@ section{padding-block:clamp(34px,5.8vw,70px)}
   .top .bar:has(>nav)>.brand{margin-right:auto}
   .top .bar:has(>nav)>.btn,.top .bar:has(>nav)>.acct,.top .bar:has(>nav)>.ntf{display:inline-flex;grid-column:auto;grid-row:auto;margin:0}
   .top .bar>.btn{display:inline-flex!important;align-self:center}
+  .top .bar>#login-btn[style*="display: none"]{display:none!important}
   .top .bar:has(>nav)>.burger{grid-column:auto;grid-row:auto}
   .top .bar{position:static}
   .top .bar:has(>nav)>nav{justify-self:auto}
