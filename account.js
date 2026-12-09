@@ -20,7 +20,7 @@
   /* coming back from Google on any page: save the session from the address */
   if(/access_token=/.test(location.hash)){
     var hp=new URLSearchParams(location.hash.slice(1));
-    if(hp.get('access_token')){wr(KEY,{access:hp.get('access_token'),refresh:hp.get('refresh_token'),exp:Date.now()+(+hp.get('expires_in')||3600)*1000,provider:'google'});if(hp.get('type')==='recovery'){try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}}
+    if(hp.get('access_token')){wr(KEY,{access:hp.get('access_token'),refresh:hp.get('refresh_token'),exp:Date.now()+(+hp.get('expires_in')||3600)*1000,provider:(function(){try{return sessionStorage.getItem('sk_oauth')||'google'}catch(e){return 'google'}})()});if(hp.get('type')==='recovery'){try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}}
     try{history.replaceState(null,'',location.pathname)}catch(e){}
   }
   /* ---- session ---- */

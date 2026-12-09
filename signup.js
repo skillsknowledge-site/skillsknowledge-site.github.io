@@ -35,7 +35,7 @@
   function sayDup(id,prefillEm){
     var m=$('#'+id);if(!m)return;
     m.className='su-msg bad';
-    m.innerHTML='<span class="su-dup-err">Already registered to us</span> <button type="button" class="su-dup-login">Go Login</button>';
+    m.innerHTML='<span class="su-dup-err">This email already has an account.</span> <button type="button" class="su-dup-login">Log in instead</button><br><span class="su-dup-hint">If you joined with Google or Microsoft, use that button on the log in page.</span>';
     var btn=m.querySelector('.su-dup-login');
     if(btn)btn.addEventListener('click',function(){goLoginPrefill(prefillEm||data.email||'')});
   }
@@ -168,10 +168,10 @@
     say('su-m4','Checking…');
     nameT=setTimeout(function(){checkReg({p_username:n}).then(function(r){
       if(i.value.toLowerCase()!==n)return;
-      if(r&&r.registered){sayDup('su-m4',data.email);return}
+      if(r&&r.registered){freeName='';gate();say('su-m4','That username is already taken.','bad');return}
       return api('/rest/v1/rpc/username_free',{name:n},data.token).then(function(f){
         if(i.value.toLowerCase()!==n)return;
-        if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else sayDup('su-m4',data.email);
+        if(f){freeName=n;gate();say('su-m4','@'+n+' is available.','ok')}else say('su-m4','That username is already taken.','bad');
       });
     },function(){say('su-m4','Could not check right now. Try again.','bad')})},350);
   }

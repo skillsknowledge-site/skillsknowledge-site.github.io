@@ -25,7 +25,7 @@
   if(/access_token=/.test(location.hash)){
     var p=new URLSearchParams(location.hash.slice(1));
     if(p.get('access_token')){
-      try{localStorage.setItem('sk_sess',JSON.stringify({access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000,provider:'google'}))}catch(e){}
+      try{localStorage.setItem('sk_sess',JSON.stringify({access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000,provider:(function(){try{return sessionStorage.getItem('sk_oauth')||'google'}catch(e){return 'google'}})()}))}catch(e){}
       if(p.get('type')==='recovery'){try{sessionStorage.setItem('sk_recovery','1')}catch(e){}}
       history.replaceState(null,'',location.pathname);home();return}
   }
@@ -40,6 +40,7 @@
   window.skAuth={
     social:function(provider){
       if(provider!=='google'&&provider!=='azure')return Promise.reject(new Error('That sign-in is not switched on.'));
+      try{sessionStorage.setItem('sk_oauth',provider)}catch(e){}
       location.href=url+'/auth/v1/authorize?provider='+provider+(provider==='azure'?'&scopes=email':'')+'&redirect_to='+encodeURIComponent(base());
       return new Promise(function(){});
     },
@@ -101,5 +102,6 @@
       return api('/auth/v1/resend',{type:'email_change',email:String(em).trim().toLowerCase()}).then(function(){return true});
     };
   if(err&&/banned|blocked|user_banned/i.test(err+location.search+location.hash)){window.addEventListener('DOMContentLoaded',function(){if(window.skTerminated)window.skTerminated(null)});err=''}
-  if(err)window.addEventListener('DOMContentLoaded',function(){var f=document.querySelector('.aform:not([hidden]) .aalert');if(f){f.textContent=err+' You can log in with your email or username and password instead.';f.className='aalert';f.hidden=false}});
+  if(err&&/already|exists|registered|linked|another/i.test(err))err='This email already has an account, so a second one was not created.';
+  if(err)window.addEventListener('DOMContentLoaded',function(){var f=document.querySelector('.aform:not([hidden]) .aalert');if(f){f.textContent=err+' Log in with your email or username and password, or use the button you used before.';f.className='aalert';f.hidden=false}});
 })();
