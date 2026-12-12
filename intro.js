@@ -13,8 +13,9 @@
   if(!kind)return;
 
   var css=document.createElement('style');
-  css.textContent='.sk-intro{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:none;transition:opacity 3.6s cubic-bezier(.4,0,.2,1)}'+
-    '.sk-intro.on{opacity:1}.sk-intro.out{transition-duration:1.2s}'+
+  css.textContent='.sk-intro{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;opacity:0;pointer-events:none;display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:none;transition:opacity 3.6s cubic-bezier(.4,0,.2,1)}'+
+    '.sk-intro.on{opacity:1;pointer-events:auto}.sk-intro.out{transition-duration:1.2s;pointer-events:none}'+
+    '.sk-hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.6);font:500 13px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .8s;pointer-events:none}.sk-hint.show{opacity:1}'+
     '.sk-intro video{width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .8s ease;pointer-events:none}'+
     '.sk-intro video.show{opacity:1}.sk-intro.out video{transition-duration:.4s;opacity:0}'+
     'html.sk-introing,html.sk-introing body{overflow:hidden!important}';
@@ -29,28 +30,37 @@
     (S.url?[S.url]:EXT.map(function(x){return 'intro.'+x+stamp})).forEach(function(u){var s=document.createElement('source');s.src=u;v.appendChild(s);last=s});
     v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
     v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
-    ov.appendChild(v);document.body.appendChild(ov);document.documentElement.classList.add('sk-introing');
+    var hint=document.createElement('div');hint.className='sk-hint';hint.textContent=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'Tap for sound and full screen · tap 3 times to skip':'Click for sound and full screen · press X to skip';
+    ov.appendChild(v);ov.appendChild(hint);document.documentElement.appendChild(ov);   /* on <html>, so nothing on the page can crop it */document.documentElement.classList.add('sk-introing');
     function end(){
       if(done)return;done=true;
       ov.classList.add('out');ov.classList.remove('on');
+      try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}
       document.removeEventListener('keydown',key,true);
       setTimeout(function(){try{v.pause()}catch(e){}ov.remove();document.documentElement.classList.remove('sk-introing')},1400);
     }
     function key(e){
       if(e.key==='x'||e.key==='X'){e.preventDefault();end();return}
+      engage();
       /* nothing else works while the video plays (space, arrows, tab...) */
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='F5'&&e.key!=='F12'&&e.key!=='r'&&e.key!=='R')e.preventDefault();
     }
     document.addEventListener('keydown',key,true);
+    /* Browsers only allow sound and real full screen after a click, tap or key press, so the first one does both. */
+    var gest=false;
+    function engage(){
+      if(!gest){gest=true;hint.classList.remove('show');v.muted=false;
+        var fs=ov.requestFullscreen||ov.webkitRequestFullscreen;if(fs)try{var r=fs.call(ov);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+    }
     ov.addEventListener('pointerdown',function(e){
-      e.preventDefault();var t=Date.now();taps=(t-tapT<1300)?taps+1:1;tapT=t;if(taps>=3)end();
+      e.preventDefault();engage();var t=Date.now();taps=(t-tapT<1300)?taps+1:1;tapT=t;if(taps>=3)end();
     });
     ov.addEventListener('contextmenu',function(e){e.preventDefault()});
     ov.addEventListener('dblclick',function(e){e.preventDefault()});
     v.addEventListener('pause',function(){if(!done&&!v.ended&&started)v.play().catch(function(){})});
     v.addEventListener('ended',end);v.addEventListener('error',function(e){if(e.target===v||e.target===last)end()},true);
     function play(){
-      if(done||started)return;started=true;v.classList.add('show');
+      if(done||started)return;started=true;v.classList.add('show');if(!gest)hint.classList.add('show');setTimeout(function(){hint.classList.remove('show')},6000);
       v.muted=false;var p=v.play();
       if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(end)});
     }
