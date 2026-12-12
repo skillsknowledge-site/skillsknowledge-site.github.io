@@ -1,8 +1,10 @@
-/* Intro video: plays full screen when the page is reloaded, and once right after you log in or sign up.
+/* To change the video: upload a file called  intro  (for example intro.mkv) and delete the old one.
+   Intro video: plays full screen when the page is reloaded, and once right after you log in or sign up.
    The page dims slowly to black (about 3.5 s), the video plays with no controls, then the black lifts again in about 1.2 s.
    Press X to skip it. On a phone, tap the screen 3 times quickly. */
 (function(){
   if(window.top!==window)return;                       /* not inside the admin preview */
+  var EXT=['mkv','webm','mp4','mov','m4v','ogv'];   /* file types tried, in this order */
   var KEY='sk_had',reload=false,had='0',prev=null;
   try{var n=performance.getEntriesByType('navigation')[0];reload=!!n&&n.type==='reload'}catch(e){}
   try{had=localStorage.getItem('sk_sess')?'1':'0';prev=sessionStorage.getItem(KEY);sessionStorage.setItem(KEY,had)}catch(e){}
@@ -20,7 +22,10 @@
   function run(){
     var ov=document.createElement('div'),v=document.createElement('video'),done=false,started=false,taps=0,tapT=0;
     ov.className='sk-intro';ov.setAttribute('role','presentation');ov.setAttribute('aria-hidden','true');
-    v.src='intro.mp4';v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
+    /* Put ONE video named  intro  in the site folder (intro.mkv, intro.webm, intro.mp4 ...). The first name that exists is played. */
+    var stamp='?v='+Math.floor(Date.now()/3600000),last=null;
+    EXT.forEach(function(x){var s=document.createElement('source');s.src='intro.'+x+stamp;v.appendChild(s);last=s});
+    v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
     v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
     ov.appendChild(v);document.body.appendChild(ov);document.documentElement.classList.add('sk-introing');
     function end(){
@@ -41,7 +46,7 @@
     ov.addEventListener('contextmenu',function(e){e.preventDefault()});
     ov.addEventListener('dblclick',function(e){e.preventDefault()});
     v.addEventListener('pause',function(){if(!done&&!v.ended&&started)v.play().catch(function(){})});
-    v.addEventListener('ended',end);v.addEventListener('error',end);
+    v.addEventListener('ended',end);v.addEventListener('error',function(e){if(e.target===v||e.target===last)end()},true);
     function play(){
       if(done||started)return;started=true;v.classList.add('show');
       v.muted=false;var p=v.play();
