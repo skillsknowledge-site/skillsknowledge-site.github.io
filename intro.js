@@ -1,0 +1,56 @@
+/* Intro video: plays full screen when the page is reloaded, and once right after you log in or sign up.
+   The page dims slowly to black (about 3.5 s), the video plays with no controls, then the black lifts again in about 1.2 s.
+   Press X to skip it. On a phone, tap the screen 3 times quickly. */
+(function(){
+  if(window.top!==window)return;                       /* not inside the admin preview */
+  var KEY='sk_had',reload=false,had='0',prev=null;
+  try{var n=performance.getEntriesByType('navigation')[0];reload=!!n&&n.type==='reload'}catch(e){}
+  try{had=localStorage.getItem('sk_sess')?'1':'0';prev=sessionStorage.getItem(KEY);sessionStorage.setItem(KEY,had)}catch(e){}
+  var after=had==='1'&&prev==='0';                      /* was logged out in this tab, now logged in */
+  if(!reload&&!after)return;
+
+  var css=document.createElement('style');
+  css.textContent='.sk-intro{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:none;transition:opacity 3.6s cubic-bezier(.4,0,.2,1)}'+
+    '.sk-intro.on{opacity:1}.sk-intro.out{transition-duration:1.2s}'+
+    '.sk-intro video{width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .8s ease;pointer-events:none}'+
+    '.sk-intro video.show{opacity:1}.sk-intro.out video{transition-duration:.4s;opacity:0}'+
+    'html.sk-introing,html.sk-introing body{overflow:hidden!important}';
+  document.head.appendChild(css);
+
+  function run(){
+    var ov=document.createElement('div'),v=document.createElement('video'),done=false,started=false,taps=0,tapT=0;
+    ov.className='sk-intro';ov.setAttribute('role','presentation');ov.setAttribute('aria-hidden','true');
+    v.src='intro.mp4';v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
+    v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
+    ov.appendChild(v);document.body.appendChild(ov);document.documentElement.classList.add('sk-introing');
+    function end(){
+      if(done)return;done=true;
+      ov.classList.add('out');ov.classList.remove('on');
+      document.removeEventListener('keydown',key,true);
+      setTimeout(function(){try{v.pause()}catch(e){}ov.remove();document.documentElement.classList.remove('sk-introing')},1400);
+    }
+    function key(e){
+      if(e.key==='x'||e.key==='X'){e.preventDefault();end();return}
+      /* nothing else works while the video plays (space, arrows, tab...) */
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='F5'&&e.key!=='F12'&&e.key!=='r'&&e.key!=='R')e.preventDefault();
+    }
+    document.addEventListener('keydown',key,true);
+    ov.addEventListener('pointerdown',function(e){
+      e.preventDefault();var t=Date.now();taps=(t-tapT<1300)?taps+1:1;tapT=t;if(taps>=3)end();
+    });
+    ov.addEventListener('contextmenu',function(e){e.preventDefault()});
+    ov.addEventListener('dblclick',function(e){e.preventDefault()});
+    v.addEventListener('pause',function(){if(!done&&!v.ended&&started)v.play().catch(function(){})});
+    v.addEventListener('ended',end);v.addEventListener('error',end);
+    function play(){
+      if(done||started)return;started=true;v.classList.add('show');
+      v.muted=false;var p=v.play();
+      if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(end)});
+    }
+    setTimeout(function(){if(done)return;ov.classList.add('on')},1500);          /* 1.5 s after the page shows, the black starts to come in */
+    var covered=false;function cover(){if(covered)return;covered=true;if(!done)play()}
+    ov.addEventListener('transitionend',function(e){if(e.target===ov&&ov.classList.contains('on'))cover()});
+    setTimeout(cover,1500+3800);                                                 /* safety: start even if the transition event is missed */
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();

@@ -26,8 +26,12 @@
     fe.innerHTML=showFeat?feat.map(function(a){return '<button type="button" class="st-fcard" data-id="'+esc(a.id)+'">'+((a.shots&&a.shots[0])?'<img class="bg" alt="" src="'+esc(a.shots[0])+'">':'')+'<small>Featured</small><b>'+esc(a.name)+'</b><span>'+esc(a.tagline)+'</span></button>'}).join(''):'';
     $('#st-title').textContent=q?'Results':(cat==='All'?'All apps':cat);
     $('#st-count').textContent=shown.length+(shown.length===1?' app':' apps');
-    $('#st-grid').innerHTML=shown.length?shown.map(function(a){
-      return '<button type="button" class="st-card" data-id="'+esc(a.id)+'">'+icon(a)+'<span class="st-info"><b>'+esc(a.name)+'</b><span>'+esc(a.tagline||a.category)+'</span><em>'+esc([a.category,a.version?'v'+a.version:'',a.size_text,(a.downloads||0)+(a.downloads===1?' download':' downloads')].filter(Boolean).join(' · '))+'</em></span><span class="st-get">Get</span></button>'}).join('')
+    $('#st-grid').innerHTML=shown.length?shown.map(function(a,i){
+      var hue=0,n=String(a.name||'x');for(var k=0;k<n.length;k++)hue=(hue*31+n.charCodeAt(k))%360;
+      var meta=[a.category,a.version?'v'+a.version:'',a.size_text,(a.downloads||0)+(a.downloads===1?' download':' downloads')].filter(Boolean);
+      var more=String(a.description||a.tagline||'').replace(/\s+/g,' ').slice(0,120);
+      return '<button type="button" class="st-card" data-id="'+esc(a.id)+'" style="--h:'+hue+';--i:'+Math.min(i,12)+'"><span class="st-in"><span class="st-ban">'+icon(a)+'</span><span class="st-info"><b>'+esc(a.name)+'</b><span class="st-tag">'+esc(a.tagline||a.category)+'</span></span>'+
+        '<span class="st-more"><span class="st-desc">'+esc(more)+'</span><span class="st-chips">'+meta.map(function(m){return '<em>'+esc(m)+'</em>'}).join('')+'</span><span class="st-btns"><span class="st-get">Get</span><span class="st-det">Details</span></span></span></span></button>'}).join('')
       :'<p class="st-empty">'+(LIST.length?'No apps match your search.':'No apps are listed yet. Please check back soon.')+'</p>';
   }
   var TOK=null;
@@ -54,41 +58,58 @@
     if(!a.apk_url){box.innerHTML='<button type="button" class="sd-dl" disabled>Coming soon</button>';return}
     box.innerHTML=TOK?'<button type="button" class="sd-dl" data-dl="'+esc(a.id)+'">Download for Android</button>':'<a class="sd-dl" href="login.html">Log in to download</a><p class="sd-note">A free account is needed to download. It takes a minute to make one.</p>';
   }
-  function setBar(box,p,txt){box.innerHTML='<div class="sd-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><i style="width:'+p+'%"></i></div><p class="sd-pt">'+txt+'</p>'}
+  var DL=null;
+  /* the bar is built once and only its width and text change, so the buttons stay clickable while the file arrives */
+  function setBar(box,p,txt,how){
+    if(!box.querySelector('.sd-prog')){box.innerHTML='<div class="sd-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="sd-pt"></p><div class="sd-ctl"></div>'}
+    var bar=box.querySelector('.sd-prog');bar.setAttribute('aria-valuenow',p);bar.firstChild.style.width=p+'%';box.querySelector('.sd-pt').textContent=txt;
+    var ctl=box.querySelector('.sd-ctl'),k=DL?(DL.cancel?'x':DL.paused?'p':'r'):'x';
+    if(ctl.dataset.k!==k){ctl.dataset.k=k;ctl.innerHTML=k==='r'?'<button type="button" class="sd-dl sd-sec" data-pause>Pause</button>':k==='p'?'<button type="button" class="sd-dl" data-resume>Continue</button><button type="button" class="sd-dl sd-sec" data-cancel>Cancel</button>':''}
+  }
   function fileUrl(u){var m=String(u||'').match(/\/storage\/v1\/object\/(?:public|authenticated)\/sk-apps\/([^?#]+)/);return m?C.url.replace(/\/+$/,'')+'/storage/v1/object/authenticated/sk-apps/'+m[1]:''}
   function save(blob,name){var a=document.createElement('a'),o=URL.createObjectURL(blob);a.href=o;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o)},60000)}
   function download(id){
     var app=LIST.filter(function(x){return String(x.id)===String(id)})[0]||{},box=$('#sd-act');if(!box)return;
     var fname=(app.name||'app').replace(/[^\w.\- ]+/g,'').trim().replace(/\s+/g,'-')+(app.version?'-v'+app.version:'')+'.apk';
-    function fail(msg){box.innerHTML='<p class="sd-err">'+esc(msg)+'</p><button type="button" class="sd-dl" data-dl="'+esc(id)+'">Try again</button>'}
-    setBar(box,0,'Starting…');
+    function fail(msg){DL=null;box.innerHTML='<p class="sd-err">'+esc(msg)+'</p><button type="button" class="sd-dl" data-dl="'+esc(id)+'">Try again</button>'}
+    DL={paused:false,cancel:false,wake:null,ctl:window.AbortController?new AbortController():null};var me=DL;
+    box.innerHTML='';setBar(box,0,'Starting…');
     getTok().then(function(t){
-      if(!t){drawAct(app);return}
+      if(!t){DL=null;drawAct(app);return}
       return api('store_download',{p_id:id},t).then(function(url){
         url=url||app.apk_url;var own=fileUrl(url);
-        if(!own){/* an outside link: the browser cannot show progress for it */ setBar(box,100,'Opening the download…');window.location.href=url;setTimeout(function(){drawAct(app)},3000);return}
-        return fetch(own,{headers:{apikey:C.anon,Authorization:'Bearer '+t}}).then(function(r){
+        if(!own){/* an outside link: the browser cannot show progress for it */ DL=null;box.innerHTML='<p class="sd-pt">Opening the download…</p>';window.location.href=url;setTimeout(function(){drawAct(app)},3000);return}
+        return fetch(own,{headers:{apikey:C.anon,Authorization:'Bearer '+t},signal:me.ctl?me.ctl.signal:undefined}).then(function(r){
           if(!r.ok)throw new Error('file');
           var total=+r.headers.get('content-length')||0;
           if(!r.body||!r.body.getReader){return r.blob()}
           var rd=r.body.getReader(),parts=[],got=0;
-          return (function pump(){return rd.read().then(function(x){
-            if(x.done)return new Blob(parts,{type:'application/vnd.android.package-archive'});
-            parts.push(x.value);got+=x.value.length;
-            var p=total?Math.min(99,Math.floor(got/total*100)):0;setBar(box,p,total?p+'%':(Math.round(got/1048576*10)/10)+' MB');return pump()})})();
+          return (function pump(){
+            if(me.cancel){try{rd.cancel()}catch(e){}throw new Error('cancelled')}
+            if(me.paused){return new Promise(function(res){me.wake=res}).then(pump)}
+            return rd.read().then(function(x){
+              if(x.done)return new Blob(parts,{type:'application/vnd.android.package-archive'});
+              parts.push(x.value);got+=x.value.length;
+              var p=total?Math.min(99,Math.floor(got/total*100)):0;if(me===DL)setBar(box,p,(me.paused?'Paused · ':'')+(total?p+'%':(Math.round(got/1048576*10)/10)+' MB'));return pump()})})();
         }).then(function(blob){
-          setBar(box,100,'100% · saving to your phone…');save(blob,fname);
+          DL=null;box.innerHTML='';setBar(box,100,'100% · saving to your phone…');save(blob,fname);
           app.downloads=(app.downloads||0)+1;document.querySelectorAll('#st-dlg [data-n]').forEach(function(n){n.textContent=app.downloads});draw();
           setTimeout(function(){box.innerHTML='<p class="sd-ok">Downloaded. Open the file from your downloads to install.</p><button type="button" class="sd-dl" data-dl="'+esc(id)+'">Download again</button>'},1200);
         });
       });
-    }).catch(function(e){fail(/login|42501|JWT/i.test(e&&e.message)?'Please log in to download.':'The download could not finish. Please try again.')});
+    }).catch(function(e){if(me.cancel||(e&&(e.name==='AbortError'||e.message==='cancelled'))){DL=null;drawAct(app);return}fail(/login|42501|JWT/i.test(e&&e.message)?'Please log in to download.':'The download could not finish. Please try again.')});
   }
+  function dlStop(){if(!DL)return;DL.cancel=true;if(DL.wake)DL.wake();if(DL.ctl)try{DL.ctl.abort()}catch(e){}}
   var dlg=$('#st-dlg');
   dlg.addEventListener('click',function(e){
     if(e.target===dlg||e.target.closest('[data-x]')){dlg.close();return}
-    var b=e.target.closest('[data-dl]');if(b)download(b.dataset.dl);
+    var b=e.target.closest('[data-dl]');if(b){download(b.dataset.dl);return}
+    if(!DL)return;var box=$('#sd-act');
+    if(e.target.closest('[data-pause]')){DL.paused=true;var p=box.querySelector('.sd-pt');p.textContent='Paused · '+p.textContent;box.querySelector('.sd-ctl').dataset.k='';setBar(box,+box.querySelector('.sd-prog').getAttribute('aria-valuenow'),p.textContent)}
+    else if(e.target.closest('[data-resume]')){DL.paused=false;var w=DL.wake;DL.wake=null;if(w)w();var p2=box.querySelector('.sd-pt');p2.textContent=p2.textContent.replace(/^Paused · /,'');box.querySelector('.sd-ctl').dataset.k='';setBar(box,+box.querySelector('.sd-prog').getAttribute('aria-valuenow'),p2.textContent)}
+    else if(e.target.closest('[data-cancel]')){dlStop()}
   });
+  dlg.addEventListener('close',dlStop);
   document.addEventListener('click',function(e){
     var c=e.target.closest('.st-card,.st-fcard');if(c){open(c.dataset.id);return}
     var k=e.target.closest('.st-cat');if(k){cat=k.dataset.c;drawCats();draw()}

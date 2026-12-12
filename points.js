@@ -13,7 +13,7 @@
   function day(d){try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return ''}}
   var S=null,tick=0,tok='';
 
-  function shell(inner){root.innerHTML='<div class="pt"><a class="pt-back" href="account">&larr; Profile and settings</a><h1>Points</h1>'+inner+'</div>';var o=root.querySelector('.pb-orb');if(o&&window.SK_ORB)window.SK_ORB(o,{acc:[52,211,161],hi:[170,255,228]})}
+  function shell(inner){root.innerHTML='<div class="pt"><a class="pt-back" href="account">&larr; Profile and settings</a><h1>Points</h1>'+inner+'</div>';var o=root.querySelector('.pb-orb');if(o&&window.SK_ORB)window.SK_ORB(o,S&&S.verify?{still:true,acc:[235,72,72],hi:[255,170,170]}:{speed:.2,hover:true,acc:[52,211,161],hi:[170,255,228]})}
   function say(t){var m=document.getElementById('pt-msg');if(m){m.textContent=t||'';m.hidden=!t}}
 
   var H=null;
@@ -27,7 +27,7 @@
     clearInterval(tick);
     var worth=S.balance*S.usd_per_point*S.usd_to_pkr,one=S.usd_per_point*S.usd_to_pkr,M=function(n){return window.SKM?SKM.fmt(n):''};
     var ico=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
-    var top='<div class="pt-bal card" id="pt-bal"><canvas class="pb-orb" aria-hidden="true"></canvas><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
+    var lock=!!S.verify,eligible=(S.level||0)>=10,top='<div class="pt-bal card'+(lock?' lock':'')+'" id="pt-bal"'+(lock?' aria-disabled="true"':'')+'><a class="pb-why" href="terms.html#why-withdraw">Why we offer you to use points as withdraw money?</a><canvas class="pb-orb" aria-hidden="true"></canvas><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
       '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane" aria-label="History" title="History">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'</button></div>'+
       '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
       '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
@@ -35,8 +35,11 @@
       '<div class="pb-act"><button type="button" class="pb-a" id="pb-wd"><i>'+ico('<path d="M12 5v10M7.5 10.5L12 15l4.5-4.5M5 19h14"/>')+'</i><span>Withdraw</span></button>'+
       '<a class="pb-a" href="checkout.html"><i>'+ico('<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>')+'</i><span>Use points</span></a>'+
       (S.code&&!S.blocked&&S.unlocked?'<button type="button" class="pb-a" id="pb-share"><i>'+ico('<path d="M7 17L17 7M9 7h8v8"/>')+'</i><span>Share</span></button>':'')+'</div>'+
-      '<p class="pb-err" id="pb-err" role="alert" aria-live="polite">Not eligible yet</p></div>'+
-      '<div class="pb-pane pb-hp" id="pb-hpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-back" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>History</b><small>Points you earned and used</small></div></div>'+histList()+'</div></div>';
+      '</div>'+
+      '<div class="pb-pane pb-hp" id="pb-hpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-back" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>History</b><small>Points you earned and used</small></div></div>'+histList()+'</div>'+
+      '<div class="pb-pane pb-wp" id="pb-wpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-wback" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>Withdraw</b><small>Turn your points into money</small></div></div>'+
+      '<ol class="pb-wl"><li>Yes, you can withdraw your points into your wallet or bank account and use them as money. If you are eligible, you can withdraw without tax, or invest them. It is completely free and safe, and it can\'t be demanded back from us.</li><li>Use or withdraw your points before they expire.</li></ol>'+
+      '<p class="pb-werr" id="pb-werr" role="alert" aria-live="polite"></p><button type="button" class="pb-wbtn" id="pb-wgo">Withdraw</button><a class="pb-how" href="terms.html#eligible">How to Eligible?</a></div></div>';
     var L=S.limit,lv='';
     if(S.blocked){
       var bk=S.blocked,msg,dimmed=top+'<section class="card pt-way"><h2><span>1</span> Share your reference code</h2><p>Points are not available on this account right now.</p></section>';
@@ -82,9 +85,10 @@
     var K=function(n){return window.SKM?SKM.fmt(n):n},way2='<section class="card pt-way soon"><h2><span>2</span> Another way to earn</h2><p>Every paid order gives you points: <b>'+S.per_k+' points for each '+K(1000)+' you spend</b> (under '+K(1000)+' = '+S.per_k+' points, '+K(2000)+' = '+(S.per_k*2)+', '+K(3000)+' = '+(S.per_k*3)+', and so on). The points arrive after we confirm your payment. Higher levels, reached with more orders, keep your points alive for longer.</p></section>';
     shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2);
     var bal=document.getElementById('pt-bal');
-    function flip(on){bal.classList.toggle('show-hist',on);document.getElementById('pb-hpane').setAttribute('aria-hidden',on?'false':'true');(document.getElementById(on?'pb-back':'pb-hist')||{focus:function(){}}).focus({preventScroll:true});bal.scrollLeft=0}
-    document.getElementById('pb-hist').onclick=function(){flip(true)};document.getElementById('pb-back').onclick=function(){flip(false)};
-    var wd=document.getElementById('pb-wd'),er=document.getElementById('pb-err'),erT;wd.onclick=function(){er.classList.add('on');clearTimeout(erT);erT=setTimeout(function(){er.classList.remove('on')},3500)};
+    function flip(w){bal.classList.toggle('show-hist',w==='h');bal.classList.toggle('show-wd',w==='w');document.getElementById('pb-hpane').setAttribute('aria-hidden',w==='h'?'false':'true');document.getElementById('pb-wpane').setAttribute('aria-hidden',w==='w'?'false':'true');(document.getElementById(w==='h'?'pb-back':w==='w'?'pb-wback':'pb-hist')||{focus:function(){}}).focus({preventScroll:true});bal.scrollLeft=0}
+    document.getElementById('pb-hist').onclick=function(){flip('h')};document.getElementById('pb-back').onclick=function(){flip('')};document.getElementById('pb-wback').onclick=function(){flip('')};
+    var wd=document.getElementById('pb-wd'),wer=document.getElementById('pb-werr');wd.onclick=function(){flip('w')};
+    document.getElementById('pb-wgo').onclick=function(){wer.className='pb-werr on'+(eligible?' ok':'');wer.textContent=eligible?'Withdrawals are being set up. This button will open very soon.':'You are not eligible'};
     var sh=document.getElementById('pb-share'),lk=document.getElementById('pt-link');if(sh&&lk)sh.onclick=function(){lk.scrollIntoView({behavior:'smooth',block:'center'});lk.click()};
     var cp=document.getElementById('pt-link');
     if(cp){document.getElementById('pt-link').onclick=function(){var b=document.getElementById('pt-link');copy(new URL('login.html?ref='+encodeURIComponent(c.code),location.href).href,b,'Copy link')};

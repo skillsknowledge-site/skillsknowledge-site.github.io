@@ -119,7 +119,34 @@ function drawWave(ctx,w,h,t){
 }
 var cvOrb=document.getElementById('cv-orb'),cvWave=document.getElementById('cv-wave');
 if(cvOrb)new Scene(cvOrb,dotsA);
-window.SK_ORB=function(c,col){return new Scene(c,col?function(ctx,w,h,t){var o=THEME.acc,hi=THEME.hi;THEME.acc=col.acc;THEME.hi=col.hi;try{dotsA(ctx,w,h,t)}finally{THEME.acc=o;THEME.hi=hi}}:dotsA)};
+/* SK_ORB(canvas, opts): opts.acc / opts.hi = colours, opts.speed = turning speed (1 = normal), opts.hover = dots near the pointer swell,
+   opts.still = draw once, no motion, no hover (used while the Points wallet is locked). */
+window.SK_ORB=function(c,o){
+  o=o||{};var sp=o.speed==null?1:o.speed,E=new Float32Array(ORB.length),mx=-999,my=-999,host=o.host||c.parentNode;
+  var draw=function(ctx,w,h,t){
+    var old={a:THEME.acc,h:THEME.hi};if(o.acc){THEME.acc=o.acc;THEME.hi=o.hi||o.acc}
+    try{
+      if(!o.hover||o.still){dotsA(ctx,w,h,t*sp);return}
+      var tt=t*sp,cx=w/2,cy=h/2,R=Math.min(w,h)*.36,ry=tt*.35,cr=Math.cos(ry),sr=Math.sin(ry);
+      for(var i=0;i<ORB.length;i++){
+        var p=ORB[i],x=p[0],y=p[1],z=p[2],wob=1+Math.sin(y*5+tt*1.4)*.07+Math.cos(x*4-tt)*.05;
+        var X=x*cr+z*sr,Z=-x*sr+z*cr,f=3/(3+Z*wob),a=.18+.82*(1-(Z+1)/2);
+        var px=cx+X*R*wob*f,py=cy+y*R*wob*f,dx=px-mx,dy=py-my,d=Math.sqrt(dx*dx+dy*dy),near=d<70?1-d/70:0;
+        E[i]+=(near-E[i])*.12;var e=E[i];
+        if(e>.002&&d>0){px+=dx/d*e*9;py+=dy/d*e*9}
+        var m=function(k){return (THEME.acc[k]+(THEME.hi[k]-THEME.acc[k])*Math.min(1,a+e*.5))|0};
+        ctx.fillStyle='rgba('+m(0)+','+m(1)+','+m(2)+','+Math.min(1,a+e*.4)+')';
+        ctx.beginPath();ctx.arc(px,py,.8+a*1.6*f+e*2.4,0,6.2832);ctx.fill();
+      }
+    }finally{THEME.acc=old.a;THEME.hi=old.h}
+  };
+  var sc=new Scene(c,draw);
+  if(o.still){sc.start=function(){this.frame(2000)};sc.stop=function(){};sc.frame(2000)}
+  else if(o.hover&&host){
+    host.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+    host.addEventListener('pointerleave',function(){mx=my=-999});
+  }
+  return sc};
 (function(){var st=document.getElementById('stats');if(!st)return;if(!('IntersectionObserver' in window)){st.classList.add('st-on');return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){st.classList.add('st-on');o.disconnect()}},{threshold:.3});o.observe(st)})();
 if(cvWave)new Scene(cvWave,drawWave);
 
