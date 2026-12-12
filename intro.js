@@ -30,7 +30,9 @@
     (S.url?[S.url]:EXT.map(function(x){return 'intro.'+x+stamp})).forEach(function(u){var s=document.createElement('source');s.src=u;v.appendChild(s);last=s});
     v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
     v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
-    var hint=document.createElement('div');hint.className='sk-hint';hint.textContent=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'Tap for sound and full screen · tap 3 times to skip':'Click for sound and full screen · press X to skip';
+    var hint=document.createElement('div');hint.className='sk-hint';var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;/* People who have already watched the intro also see how to skip it; new people do not. */
+    var seen=false;try{seen=localStorage.getItem('sk_intro_seen')==='1'}catch(e){}
+    hint.textContent=touch?('Tap for sound and full screen'+(seen?' · tap 3 times to skip':'')):('Click for sound and full screen'+(seen?' · press X to skip':''));
     ov.appendChild(v);ov.appendChild(hint);document.documentElement.appendChild(ov);   /* on <html>, so nothing on the page can crop it */document.documentElement.classList.add('sk-introing');
     function end(){
       if(done)return;done=true;
@@ -41,15 +43,16 @@
     }
     function key(e){
       if(e.key==='x'||e.key==='X'){e.preventDefault();end();return}
-      engage();
+      engage(e);
       /* nothing else works while the video plays (space, arrows, tab...) */
-      if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='F5'&&e.key!=='F12'&&e.key!=='r'&&e.key!=='R')e.preventDefault();
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='F5'&&e.key!=='F11'&&e.key!=='F12'&&e.key!=='r'&&e.key!=='R')e.preventDefault();
     }
     document.addEventListener('keydown',key,true);
     /* Browsers only allow sound and real full screen after a click, tap or key press, so the first one does both. */
     var gest=false;
-    function engage(){
+    function engage(e){
       if(!gest){gest=true;hint.classList.remove('show');v.muted=false;
+        if(e&&e.key==='F11')return;   /* the browser makes the full screen itself */
         var fs=ov.requestFullscreen||ov.webkitRequestFullscreen;if(fs)try{var r=fs.call(ov);if(r&&r.catch)r.catch(function(){})}catch(e){}}
     }
     ov.addEventListener('pointerdown',function(e){
@@ -60,12 +63,12 @@
     v.addEventListener('pause',function(){if(!done&&!v.ended&&started)v.play().catch(function(){})});
     v.addEventListener('ended',end);v.addEventListener('error',function(e){if(e.target===v||e.target===last)end()},true);
     function play(){
-      if(done||started)return;started=true;v.classList.add('show');if(!gest)hint.classList.add('show');setTimeout(function(){hint.classList.remove('show')},6000);
+      if(done||started)return;started=true;v.classList.add('show');try{localStorage.setItem('sk_intro_seen','1')}catch(e){}
       v.muted=false;var p=v.play();
       if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(end)});
     }
     setTimeout(function(){if(done)return;ov.classList.add('on')},1500);          /* 1.5 s after the page shows, the black starts to come in */
-    var covered=false;function cover(){if(covered)return;covered=true;if(!done)play()}
+    var covered=false;function cover(){if(covered)return;covered=true;if(!done){if(!gest){hint.classList.add('show');setTimeout(function(){hint.classList.remove('show')},9000)}play()}}
     ov.addEventListener('transitionend',function(e){if(e.target===ov&&ov.classList.contains('on'))cover()});
     setTimeout(cover,1500+3800);                                                 /* safety: start even if the transition event is missed */
   }
