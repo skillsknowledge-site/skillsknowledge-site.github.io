@@ -9,7 +9,8 @@
   try{var n=performance.getEntriesByType('navigation')[0];reload=!!n&&n.type==='reload'}catch(e){}
   try{had=localStorage.getItem('sk_sess')?'1':'0';prev=sessionStorage.getItem(KEY);sessionStorage.setItem(KEY,had)}catch(e){}
   var after=had==='1'&&prev==='0';                      /* was logged out in this tab, now logged in */
-  if(!reload&&!after)return;
+  var kind=after?(localStorage.getItem('sk_welcome')?'signup':'signin'):(reload?'reload':'');   /* what just happened */
+  if(!kind)return;
 
   var css=document.createElement('style');
   css.textContent='.sk-intro{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:none;transition:opacity 3.6s cubic-bezier(.4,0,.2,1)}'+
@@ -19,12 +20,13 @@
     'html.sk-introing,html.sk-introing body{overflow:hidden!important}';
   document.head.appendChild(css);
 
-  function run(){
+  function run(S){
     var ov=document.createElement('div'),v=document.createElement('video'),done=false,started=false,taps=0,tapT=0;
     ov.className='sk-intro';ov.setAttribute('role','presentation');ov.setAttribute('aria-hidden','true');
     /* Put ONE video named  intro  in the site folder (intro.mkv, intro.webm, intro.mp4 ...). The first name that exists is played. */
     var stamp='?v='+Math.floor(Date.now()/3600000),last=null;
-    EXT.forEach(function(x){var s=document.createElement('source');s.src='intro.'+x+stamp;v.appendChild(s);last=s});
+    /* a video uploaded in the admin page (Live control > Intro video) wins; otherwise the file named intro in the site folder */
+    (S.url?[S.url]:EXT.map(function(x){return 'intro.'+x+stamp})).forEach(function(u){var s=document.createElement('source');s.src=u;v.appendChild(s);last=s});
     v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;v.disablePictureInPicture=true;
     v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
     ov.appendChild(v);document.body.appendChild(ov);document.documentElement.classList.add('sk-introing');
@@ -57,5 +59,12 @@
     ov.addEventListener('transitionend',function(e){if(e.target===ov&&ov.classList.contains('on'))cover()});
     setTimeout(cover,1500+3800);                                                 /* safety: start even if the transition event is missed */
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  /* settings from the admin page (Live control > Intro video). Without them: play on reload, sign-in and sign-up. */
+  function settings(){
+    var base={on:true,reload:true,signin:true,signup:true,url:''},L=window.SK_LIVE_READY;
+    if(!L||!L.then)return Promise.resolve(base);
+    return Promise.race([L,new Promise(function(r){setTimeout(function(){r(null)},2000)})]).then(function(d){return Object.assign(base,(d&&d.intro)||{})},function(){return base});
+  }
+  function go(){settings().then(function(S){if(S.on===false||S[kind]===false)return;run(S)})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
